@@ -1,5 +1,14 @@
 # cinematic-3d-video
 
+[![CI](https://github.com/cumalibilgic/cinematic-3d-video/actions/workflows/ci.yml/badge.svg)](https://github.com/cumalibilgic/cinematic-3d-video/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/cumalibilgic/cinematic-3d-video)](https://github.com/cumalibilgic/cinematic-3d-video/releases)
+[![License: MIT](https://img.shields.io/github/license/cumalibilgic/cinematic-3d-video)](LICENSE)
+![Node 22+](https://img.shields.io/badge/node-22%2B-339933)
+![npm dependencies: 0](https://img.shields.io/badge/npm%20dependencies-0-brightgreen)
+
+**Type one sentence, get a rendered 3D video.** Ask Claude for *"a 10-second cinematic intro for AURORA with glowing
+rings, vertical 1080x1920"* and this skill has it write the scene, render it frame by frame and hand you an MP4.
+
 | Logo and title reveal | Product turntable | Camera fly-through |
 |---|---|---|
 | ![Logo and title reveal](examples/title-reveal/preview.gif) | ![Product turntable](examples/product-turntable/preview.gif) | ![Camera fly-through](examples/fly-through/preview.gif) |
@@ -34,6 +43,20 @@ git clone https://github.com/cumalibilgic/cinematic-3d-video "$env:USERPROFILE\.
 **Claude.ai / desktop app:** zip the `cinematic-3d-video` folder (the zip must contain that folder with `SKILL.md`
 inside) and upload it under *Settings, Capabilities, Skills*. The skill needs a session that can run Node, ffmpeg and
 Chrome, so it works best in Claude Code or a desktop session with code execution.
+
+## What to ask
+
+Once the skill is installed you don't need the commands below; describe the video and Claude runs them. Some
+prompts to start from:
+
+- *"Make a 10-second cinematic 3D intro for 'AURORA' with glowing rings and a slow camera orbit, vertical 1080x1920."*
+- *"A 6-second product turntable of a glossy black wireless earbud case on a reflective floor, soft studio light."*
+- *"A camera fly-through of a neon city made of floating cubes, 15 seconds, 4k, with motion blur."*
+- *"A transparent logo sting for 'NOVA' I can drop over my YouTube videos."*
+- *"An abstract loop that pulses with `track.mp3`, square format for Instagram."*
+
+Claude reviews a contact sheet of stills before the full render, so you can steer the look ("warmer light", "slower
+camera") before waiting for the final video.
 
 ## Requirements
 
@@ -95,9 +118,6 @@ node scripts/render.mjs my-video/index.html --out logo.webm --alpha --query alph
 # soundtrack: muxed in, and its loudness (rms/low/mid/high) is available to the scene as audio(t)
 node scripts/render.mjs my-video/index.html --out video.mp4 --audio track.mp3
 ```
-
-Or just ask Claude: *"Make a 10-second cinematic 3D intro for 'AURORA' with glowing rings and a slow camera orbit,
-vertical 1080x1920."* The skill takes it from there.
 
 ## Testing
 
@@ -161,3 +181,6 @@ SVG or a GSAP timeline. Everything animated must be a pure function of `t`. See 
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+If this skill saved you time, a ⭐ on the repository helps other people find it. Made something with it?
+Open an issue with the video or GIF; good renders may be added to the examples.

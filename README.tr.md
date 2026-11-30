@@ -1,5 +1,14 @@
 # cinematic-3d-video (Türkçe)
 
+[![CI](https://github.com/cumalibilgic/cinematic-3d-video/actions/workflows/ci.yml/badge.svg)](https://github.com/cumalibilgic/cinematic-3d-video/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/cumalibilgic/cinematic-3d-video)](https://github.com/cumalibilgic/cinematic-3d-video/releases)
+[![License: MIT](https://img.shields.io/github/license/cumalibilgic/cinematic-3d-video)](LICENSE)
+![Node 22+](https://img.shields.io/badge/node-22%2B-339933)
+![npm dependencies: 0](https://img.shields.io/badge/npm%20dependencies-0-brightgreen)
+
+**Bir cümle yaz, render edilmiş 3D videoyu al.** Claude'a *"AURORA için parlayan halkalı, 10 saniyelik sinematik bir
+intro yap, dikey 1080x1920"* de; bu skill sayesinde sahneyi o yazar, kare kare render eder ve sana MP4 verir.
+
 | Logo/başlık açılışı | Ürün tanıtımı (turntable) | Kamera turu (fly-through) |
 |---|---|---|
 | ![Logo/başlık açılışı](examples/title-reveal/preview.gif) | ![Ürün tanıtımı](examples/product-turntable/preview.gif) | ![Kamera turu](examples/fly-through/preview.gif) |
@@ -48,6 +57,20 @@ Kurulumdan sonra yeni bir terminal aç. Chrome veya Edge kuruluysa otomatik bulu
 Node.js 22+ gerekir; ffmpeg ve Chrome/Edge'in güncel bir sürümü yeterlidir. Blender isteğe bağlıdır (4.x ya da 5.x;
 Windows'ta `winget install BlenderFoundation.Blender`, macOS'ta blender.org). GPU şart değildir ama render'ı çok
 hızlandırır; log hangi WebGL renderer'ın kullanıldığını yazar.
+
+## Ne isteyebilirsin
+
+Skill kurulduktan sonra aşağıdaki komutları bilmen gerekmez; videoyu anlatman yeter, komutları Claude çalıştırır.
+Başlamak için birkaç prompt:
+
+- *"'AURORA' için 10 saniyelik, parlayan halkalı, yavaş kamera dönüşlü sinematik 3D intro yap, dikey 1080x1920."*
+- *"Yansıtıcı bir zeminde, parlak siyah kablosuz kulaklık kutusunun 6 saniyelik dönen ürün tanıtımı, yumuşak stüdyo ışığı."*
+- *"Havada süzülen küplerden oluşan neon bir şehirde 15 saniyelik kamera turu, 4k, hareket bulanıklığıyla."*
+- *"YouTube videolarımın üstüne koyabileceğim, 'NOVA' için arka planı saydam bir logo animasyonu."*
+- *"`muzik.mp3` ile birlikte atan soyut bir döngü, Instagram için kare format."*
+
+Claude tam render'dan önce karelerden oluşan tek bir kontak sayfasına bakar. Böylece uzun render'ı beklemeden
+görünümü yönlendirebilirsin ("ışık daha sıcak olsun", "kamera daha yavaş").
 
 ## Hızlı başlangıç
 
@@ -109,9 +132,6 @@ Gerçek videolar render eder ve kare sayılarını, hareket bulanıklığını, 
 eklenmesini ve analiz edilen ses şiddetini, kontak sayfasını, çevrimdışı önbelleği ve hata durumlarını kontrol eder.
 GitHub Actions bunu her push'ta çalıştırır ve başlangıç sahnesini de render edip karelerini (stills) çıktı olarak ekler.
 
-Ya da doğrudan Claude'a söyle: *"'AURORA' için 10 saniyelik, parlayan halkalı, yavaş kamera dönüşlü sinematik 3D intro
-yap, dikey 1080x1920."*
-
 ## Repo içeriği
 
 - `SKILL.md`: Claude'un izlediği talimatlar
@@ -152,3 +172,6 @@ uzayında ortalanır, tipik hareketler için bu yeterlidir.
 ![Blender şablonunun çıktısı](templates/blender/preview.gif)
 
 Lisans: MIT.
+
+Bu skill işine yaradıysa repoya bir ⭐ vermen başkalarının da onu bulmasına yardım eder. Onunla bir şey mi yaptın?
+Videoyu ya da GIF'i bir issue olarak paylaş; güzel render'lar örneklere eklenebilir.
