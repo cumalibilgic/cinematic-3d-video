@@ -44,7 +44,12 @@ On Claude Code older than 2.1.275, add the marketplace first:
 /plugin install cinematic-3d-video@cinematic-3d-video
 ```
 
-Update later with `claude plugin update cinematic-3d-video@cinematic-3d-video` and restart Claude Code.
+To update later, refresh the marketplace, then the plugin, and restart Claude Code:
+
+```bash
+claude plugin marketplace update cinematic-3d-video
+claude plugin update cinematic-3d-video@cinematic-3d-video
+```
 
 **Claude Code, as a skill folder** (use this or the plugin, not both):
 
