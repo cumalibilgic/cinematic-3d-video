@@ -31,7 +31,22 @@ never stutter. It has **no npm dependencies**: Node 22+, ffmpeg and Chrome/Edge 
 
 ## Install
 
-**Claude Code** (skills live in a folder):
+**Claude Code, as a plugin** (recommended). Run this inside Claude Code:
+
+```
+/plugin install cinematic-3d-video --marketplace cumalibilgic/cinematic-3d-video
+```
+
+On Claude Code older than 2.1.275, add the marketplace first:
+
+```
+/plugin marketplace add cumalibilgic/cinematic-3d-video
+/plugin install cinematic-3d-video@cinematic-3d-video
+```
+
+Update later with `claude plugin update cinematic-3d-video@cinematic-3d-video` and restart Claude Code.
+
+**Claude Code, as a skill folder** (use this or the plugin, not both):
 
 ```bash
 # macOS / Linux
@@ -135,6 +150,7 @@ To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
 SKILL.md                    instructions Claude follows (workflow, scene rules, when to use Blender)
+.claude-plugin/             marketplace.json, so Claude Code can install this repository as a plugin
 scripts/render.mjs          deterministic renderer: Chrome DevTools + ffmpeg, no dependencies
 scripts/selftest.mjs        end-to-end tests (node scripts/selftest.mjs)
 templates/smoke-test.html   dependency-free WebGL scene that checks the toolchain
