@@ -526,10 +526,22 @@ async function openSession(chromePath, { software, width, height, scale, verbose
     }
   });
   const close = async () => {
+    const waitExit = (ms) => new Promise((resolve) => {
+      if (chrome.proc.exitCode !== null || chrome.proc.signalCode !== null) return resolve();
+      const onExit = () => { clearTimeout(t); resolve(); };
+      const t = setTimeout(() => { chrome.proc.off('exit', onExit); resolve(); }, ms);
+      t.unref();
+      chrome.proc.once('exit', onExit);
+    });
+    // Ask the browser to shut down cleanly first so child processes (GPU, renderer, Crashpad) release locks on Windows.
+    try { await withTimeout(cdp.send('Browser.close'), 1500, 'Browser.close timeout'); } catch { /* fall back to kill */ }
     cdp.close();
-    chrome.proc.kill();
-    await new Promise((r) => setTimeout(r, 300));
-    try { fs.rmSync(chrome.userDir, { recursive: true, force: true }); } catch { /* chrome may still hold files */ }
+    await waitExit(1000);
+    if (chrome.proc.exitCode === null && chrome.proc.signalCode === null) {
+      try { chrome.proc.kill(); } catch { /* already exited */ }
+      await waitExit(1000);
+    }
+    try { fs.rmSync(chrome.userDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* chrome may still hold files */ }
   };
   return { S, close, errors };
 }

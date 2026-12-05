@@ -134,6 +134,20 @@ test('video render: size, fps, frame count', () => {
   assert.ok(!fs.existsSync(f + '.work'), 'work folder cleaned up');
 });
 
+test('temporary Chrome profile folders are removed after rendering', () => {
+  const isoTmp = fs.mkdtempSync(path.join(tmp, 'iso-tmp-'));
+  const starter = path.join(root, 'templates', 'starter', 'index.html');
+  for (let i = 0; i < 2; i++) {
+    const f = path.join(tmp, `cleanup-check-${i}.mp4`);
+    const r = run([starter, '--out', f, '--duration', '0.5', '--workers', '4', ...SIZE], {
+      env: { ...process.env, TEMP: isoTmp, TMP: isoTmp, TMPDIR: isoTmp },
+    });
+    assert.equal(r.code, 0, r.out);
+  }
+  const leftover = fs.readdirSync(isoTmp).filter((name) => name.startsWith('c3v-'));
+  assert.deepEqual(leftover, [], `leftover Chrome profile folder(s): ${leftover.join(', ')}`);
+});
+
 test('MP4 output is converted and tagged as BT.709', () => {
   // Players read untagged HD video as BT.709; converting with ffmpeg's default BT.601 matrix shifted saturated colours.
   const scene = writeScene('bt709', '<!doctype html><body style="margin:0;background:#ff0000"><script>window.__duration=0.2;window.seek=()=>{};window.__ready=true;</script>');
