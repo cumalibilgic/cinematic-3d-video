@@ -65,6 +65,16 @@ dosyasını indirip *Ayarlar, Yetenekler (Skills)* bölümünden yükle. Kendin 
 klasörünü ziple. Skill'in Node, ffmpeg ve Chrome çalıştırabilen bir oturumda olması gerekir (en rahatı Claude Code).
 Zip'in içinde, `SKILL.md` dosyasını barındıran `cinematic-3d-video` klasörü olmalı.
 
+**Antigravity (App, CLI, IDE):** `SKILL.md` açık Agent Skills biçimini kullandığı için Antigravity'nin global skill
+klasörüne (veya proje içinde `.agents/skills/cinematic-3d-video` altına) klonlandığında otomatik keşfedilir:
+
+```powershell
+# macOS / Linux
+git clone https://github.com/cumalibilgic/cinematic-3d-video ~/.gemini/config/skills/cinematic-3d-video
+# Windows (PowerShell)
+git clone https://github.com/cumalibilgic/cinematic-3d-video "$env:USERPROFILE\.gemini\config\skills\cinematic-3d-video"
+```
+
 **Gereksinimler (Windows):**
 
 ```powershell

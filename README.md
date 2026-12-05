@@ -66,6 +66,16 @@ from the latest release and upload it under *Settings, Capabilities, Skills*. To
 `cinematic-3d-video` folder (the zip must contain that folder with `SKILL.md` inside). The skill needs a session that can run Node, ffmpeg and
 Chrome, so it works best in Claude Code or a desktop session with code execution.
 
+**Antigravity (App, CLI, IDE):** `SKILL.md` follows the open Agent Skills format and is discovered automatically when
+cloned into Antigravity's global skills folder (or `.agents/skills/cinematic-3d-video` inside a workspace):
+
+```bash
+# macOS / Linux
+git clone https://github.com/cumalibilgic/cinematic-3d-video ~/.gemini/config/skills/cinematic-3d-video
+# Windows (PowerShell)
+git clone https://github.com/cumalibilgic/cinematic-3d-video "$env:USERPROFILE\.gemini\config\skills\cinematic-3d-video"
+```
+
 ## What to ask
 
 Once the skill is installed you don't need the commands below; describe the video and Claude runs them. Some
