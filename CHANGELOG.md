@@ -16,6 +16,11 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 - `.gitattributes` is gone: the plugin directory refuses a repository with `export-ignore`. The release zip still leaves
   out the evals and preview images; the command in `CONTRIBUTING.md` now names them.
 
+### Fixed
+- A scene that breaks while it starts (an uncaught error, a script that does not load) ends the command after about three
+  seconds and the message names the error. The renderer printed the error but then waited for the whole `--timeout`, 60 s. A
+  scene that is still loading files is waited for as before, and `--allow-errors` waits the whole time.
+
 ## [0.12.0] - 2026-12-18
 
 Videos about your own product: `loadPicture()` shows a screenshot, logo or photo as it is, and seven built-in sounds give a

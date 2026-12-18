@@ -1,6 +1,7 @@
 # Troubleshooting
 
-## The renderer says the scene "never set window.__ready"
+## The renderer says the scene "never set window.__ready" or "stopped with an error before it set window.__ready"
+The second message comes after about three seconds and names the error: a script threw or did not load, and nothing is loading any more.
 Look at the lines printed above that message: page exceptions, `[load failed]` lines and 404s explain it almost every time.
 - `[load failed] https://cdn.jsdelivr.net/...`: the machine is offline or blocks the CDN. Use the vendored copy (below).
 - A module `import` that cannot be resolved: the import map in `index.html` is missing a `three/addons/` entry or has a typo,
