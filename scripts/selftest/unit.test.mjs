@@ -135,6 +135,31 @@ test('SKILL.md points to files that exist, and references/looks.md has its six l
   }
 });
 
+test('the plugin manifest is ready for the plugin directory: version, name, icon, no export-ignore', () => {
+  const json = (f) => JSON.parse(fs.readFileSync(path.join(root, '.claude-plugin', f), 'utf8'));
+  const plugin = json('plugin.json'), entry = json('marketplace.json').plugins[0];
+  // Installed plugins update only when this version changes, so a release that forgets it reaches nobody.
+  assert.equal(plugin.version, spawnSync(process.execPath, [render, '--version'], { encoding: 'utf8' }).stdout.trim());
+  assert.equal(plugin.name, entry.name);
+  assert.equal(entry.version, undefined, 'the version belongs in plugin.json only');
+  assert.ok(plugin.description && plugin.author.name && plugin.license);
+  const icon = fs.readFileSync(path.join(root, '.claude-plugin', 'icon.png'));
+  const [w, h] = [icon.readUInt32BE(16), icon.readUInt32BE(20)];
+  assert.ok(w === h && w >= 512 && w <= 2048 && icon.length < 2 * 2 ** 20, `icon: ${w}x${h}, ${icon.length} bytes`);
+  const attributes = path.join(root, '.gitattributes');
+  assert.ok(!fs.existsSync(attributes) || !/export-(ignore|subst)/.test(fs.readFileSync(attributes, 'utf8')), 'the directory refuses export-ignore');
+});
+
+test('the release zip command in CONTRIBUTING.md leaves out the evals and preview images, and nothing else', { skip: !fs.existsSync(path.join(root, '.git')) && 'not a git checkout' }, () => {
+  const command = /git archive --format=zip .* vX\.Y\.Z -- (.+)/.exec(fs.readFileSync(path.join(root, 'CONTRIBUTING.md'), 'utf8'))[1];
+  const pathspecs = command.trim().split(' ').map((s) => s.replace(/^'|'$/g, ''));
+  const files = (...args) => { const r = spawnSync('git', ['ls-files', ...args], { cwd: root, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim().split('\n'); };
+  const kept = new Set(files('--', ...pathspecs));
+  const left = files().filter((f) => !kept.has(f));
+  assert.ok(left.includes('evals/run.mjs') && left.includes('docs/pulse-en.webp') && left.includes('examples/pulse/preview.webp'), left.join(', '));
+  assert.deepEqual(left.filter((f) => !/^evals\/|^examples\/[^/]+\/preview\.webp$|^docs\/[^/]+\.webp$|^templates\/blender\/preview\.gif$/.test(f)), []);
+});
+
 test('the examples list in the self-test matches examples/, SKILL.md and both READMEs', () => {
   const dirs = fs.readdirSync(path.join(root, 'examples')).filter((d) => fs.existsSync(path.join(root, 'examples', d, 'index.html')));
   assert.deepEqual([...dirs].sort(), [...EXAMPLES].sort());

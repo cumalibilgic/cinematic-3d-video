@@ -110,9 +110,9 @@ git clone https://github.com/cumalibilgic/cinematic-3d-video ~/.claude/skills/ci
 git clone https://github.com/cumalibilgic/cinematic-3d-video "$env:USERPROFILE\.claude\skills\cinematic-3d-video"
 ```
 
-Run `git pull` in that folder to update. The plugin and `git clone` follow `main`, where finished work lands between
-[releases](https://github.com/cumalibilgic/cinematic-3d-video/releases). To stay on the latest release, run this in the
-folder, and again after `git fetch` to move to a newer one:
+Run `git pull` in that folder to update. `git clone` follows `main`, where finished work lands between
+[releases](https://github.com/cumalibilgic/cinematic-3d-video/releases); an installed plugin updates when a new release comes
+out. To keep the folder on the latest release, run this in it, and again after `git fetch` to move to a newer one:
 
 ```bash
 git checkout "$(git describe --tags --abbrev=0 origin/main)"

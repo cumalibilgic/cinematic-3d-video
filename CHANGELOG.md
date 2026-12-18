@@ -4,6 +4,14 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added
+- `.claude-plugin/plugin.json` and an icon, which Anthropic's plugin directory needs before it can list the skill.
+
+### Changed
+- An installed plugin now updates when a new release comes out, not after every commit on `main`.
+- `.gitattributes` is gone: the plugin directory refuses a repository with `export-ignore`. The release zip still leaves
+  out the evals and preview images; the command in `CONTRIBUTING.md` now names them.
+
 ## [0.12.0] - 2026-12-18
 
 Videos about your own product: `loadPicture()` shows a screenshot, logo or photo as it is, and seven built-in sounds give a

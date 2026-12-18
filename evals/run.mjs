@@ -463,7 +463,8 @@ export function untar(buf, dir) {
 
 export function extractRef(sha, dir) {
   fs.mkdirSync(dir, { recursive: true });
-  untar(git(['archive', '--format=tar', sha]), dir);
+  // Without the README's preview images (several MB), which the skill never uses.
+  untar(git(['archive', '--format=tar', sha, '--', '.', ':(exclude,glob)examples/*/preview.webp', ':(exclude,glob)docs/*.webp', ':(exclude)templates/blender/preview.gif']), dir);
   // Only what a user would install: no repository tooling.
   for (const d of ['evals', '.github']) fs.rmSync(path.join(dir, d), { recursive: true, force: true });
   if (!fs.existsSync(path.join(dir, 'SKILL.md'))) throw new Error(`${sha.slice(0, 7)} has no SKILL.md at the top level`);

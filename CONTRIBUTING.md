@@ -63,6 +63,13 @@ the top of `render.mjs`.
   with numbers: run `evals/run.mjs` on the main branch and on yours with the same model (see
   [evals/README.md](evals/README.md); it costs money, so start with `--dry-run`).
 - A release moves the `[Unreleased]` CHANGELOG entries under the new version and bumps `VERSION` in
-  `scripts/render.mjs` to match (`--version` prints it; the self-test checks the two agree). After the tag, attach the
-  skill zip for the web and desktop apps to the GitHub release:
-  `git archive --format=zip --prefix=cinematic-3d-video/ -o cinematic-3d-video.zip vX.Y.Z`.
+  `scripts/render.mjs` and `version` in `.claude-plugin/plugin.json` to match (the self-test checks that all three agree).
+  Installed plugins update only when the version in `plugin.json` changes. After the tag, attach the skill zip for the web
+  and desktop apps to the GitHub release. It leaves out the evals and the preview images, which the skill does not need:
+
+  ```bash
+  git archive --format=zip --prefix=cinematic-3d-video/ -o cinematic-3d-video.zip vX.Y.Z -- . ':(exclude)evals' ':(exclude,glob)examples/*/preview.webp' ':(exclude,glob)docs/*.webp' ':(exclude)templates/blender/preview.gif'
+  ```
+
+- Do not add `export-ignore` (or other attributes that change files) to a `.gitattributes`: the Claude plugin directory
+  refuses a repository that has them.
