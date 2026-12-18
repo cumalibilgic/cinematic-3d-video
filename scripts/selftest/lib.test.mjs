@@ -175,3 +175,40 @@ test('qa picture: a frozen stretch, a black gap and a clean video', () => {
   assert.deepEqual(check(frames((i) => (i > 30 && i < 90 ? { d1: 0 } : {}))), ['static']);
   assert.ok(check(frames((i) => (i > 40 && i < 70 ? { min: 0, max: 2, mean: 1 } : {}))).includes('blank'));
 });
+
+test('--hello becomes a normal render of its scene, keeps the given options and refuses what does not fit', async () => {
+  const { helloOptions } = await import('../lib/hello.mjs');
+  const o = helloOptions({ _: [], hello: ' Çağrı & Co ', size: 'vertical' });
+  assert.ok(fs.existsSync(o._[0]) && fs.existsSync(o.sfx), `${o._[0]}, ${o.sfx}`);
+  assert.equal(new URLSearchParams(o.query).get('name'), 'Çağrı & Co');
+  assert.equal(o.out, 'hello.mp4');
+  assert.equal(o.size, 'vertical');
+  assert.equal(helloOptions({ _: [], hello: 'A', out: 'a.webm' }).out, 'a.webm');
+  // a PNG sequence and stills cannot hold the sounds, and stills keep their own default folder
+  assert.equal(helloOptions({ _: [], hello: 'A', out: 'f/%04d.png' }).sfx, undefined);
+  const stills = helloOptions({ _: [], hello: 'A', stills: '1' });
+  assert.deepEqual([stills.sfx, stills.out], [undefined, undefined]);
+  assert.throws(() => helloOptions({ _: [], hello: true }), /needs the name/);
+  assert.throws(() => helloOptions({ _: ['Lovelace'], hello: 'Ada' }), /quotes/);
+  assert.throws(() => helloOptions({ _: [], hello: 'x'.repeat(41) }), /41 characters/);
+  assert.throws(() => helloOptions({ _: [], hello: 'A', query: 'a=1' }), /--query cannot be used with --hello/);
+});
+
+test('install hints name a command for the system, or a download page where there is none', async () => {
+  const { installHint } = await import('../lib/tools.mjs');
+  const only = (...names) => (name) => names.includes(name);
+  assert.match(installHint('ffmpeg', { platform: 'win32' }), /winget install Gyan\.FFmpeg, then open a new terminal/);
+  assert.match(installHint('chrome', { platform: 'darwin', has: only('brew') }), /: brew install --cask google-chrome, then/);
+  assert.match(installHint('ffmpeg', { platform: 'darwin', has: only() }), /brew install ffmpeg \(needs Homebrew/);
+  assert.match(installHint('ffmpeg', { platform: 'linux', has: only('apt-get') }), /sudo apt-get install -y ffmpeg/);
+  assert.match(installHint('ffmpeg', { platform: 'linux', has: only('pacman') }), /sudo pacman -S ffmpeg/);
+  assert.match(installHint('ffmpeg', { platform: 'linux', has: only() }), /https:\/\/ffmpeg\.org/);
+  assert.match(installHint('node', { platform: 'linux', has: only('apt-get') }), /https:\/\/nodejs\.org/);
+});
+
+test('package.json has no dependencies, and npx finds the renderer', () => {
+  const p = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.deepEqual(Object.keys(p).filter((k) => /dependencies/i.test(k)), []);
+  assert.equal(p.private, true);
+  assert.ok(fs.existsSync(new URL(`../../${p.bin['cinematic-3d-video']}`, import.meta.url)));
+});

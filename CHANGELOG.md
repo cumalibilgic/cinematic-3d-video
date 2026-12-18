@@ -5,9 +5,13 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 ## [Unreleased]
 
 ### Added
+- `--hello "Ada"` makes a first video with one command: five seconds with sound and your name, written to `hello.mp4`. It also runs
+  without a copy of the repository: `npx github:cumalibilgic/cinematic-3d-video --hello "Ada"`.
+- `package.json`, without dependencies: for `npx`, `npm test` and `npm run doctor`.
 - `.claude-plugin/plugin.json` and an icon, which Anthropic's plugin directory needs before it can list the skill.
 
 ### Changed
+- When Node.js, ffmpeg or Chrome is missing, `--doctor` and the renderer print the command that installs it on your system.
 - An installed plugin now updates when a new release comes out, not after every commit on `main`.
 - `.gitattributes` is gone: the plugin directory refuses a repository with `export-ignore`. The release zip still leaves
   out the evals and preview images; the command in `CONTRIBUTING.md` now names them.

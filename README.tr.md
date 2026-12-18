@@ -34,6 +34,12 @@
 
 **3.** Claude sahneyi yazar, birkaç kareye bakıp kontrol eder, videoyu render eder ve sana MP4'ü verir.
 
+Önce çalıştığını görmek ister misin? Aşağıdaki araçlar kuruluysa bu komut, içinde adın geçen beş saniyelik bir video yapar:
+
+```bash
+npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
 ## Örnekler
 
 <table>

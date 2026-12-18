@@ -302,3 +302,15 @@ test('--poster writes the frame at the output size, and --gif a looping preview'
     assert.match(r2.out, msg);
   }
 });
+
+test('--hello makes a video with sound in the current folder, with the name in the picture', () => {
+  const dir = fs.mkdtempSync(path.join(tmp, 'hello-'));
+  const r = run(['--hello', 'Ada', ...SIZE, '--fps', '6'], { cwd: dir });
+  assert.equal(r.code, 0, r.out);
+  const { video, audio } = probe(path.join(dir, 'hello.mp4'));
+  assert.equal(Number(video.nb_read_frames), 30);
+  assert.ok(audio, 'no sound track');
+  assert.match(r.out, /Your video: .*hello\.mp4/);
+  const still = (name, file) => { ok(['--hello', name, '--stills', '4', '--out', path.join(dir, file), ...SIZE]); return fs.readFileSync(path.join(dir, file)); };
+  assert.ok(!still('Ada', 'a.png').equals(still('Grace', 'b.png')), 'two names gave the same picture');
+});

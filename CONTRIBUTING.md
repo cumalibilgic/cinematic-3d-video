@@ -7,16 +7,19 @@ dependencies to install.
 
 ```bash
 node scripts/render.mjs --doctor   # checks Node, ffmpeg, ffprobe, encoders, drawtext and Chrome/Edge; exits non-zero if a required one is missing
-node scripts/selftest.mjs          # end-to-end tests, about 2-4 minutes, no network needed
+node scripts/selftest.mjs          # end-to-end tests, about 5 minutes, no network needed
 ```
+
+`npm run doctor` and `npm test` do the same. `package.json` has no dependencies and must not get any; it also lets `npx` run the
+renderer straight from GitHub.
 
 The self-test renders real videos and checks frame counts, motion blur, parallel workers, the transparent WebM, sound, the
 contact sheet, the `--qa` checks, the offline cache and the error messages. CI also renders the starter scene and attaches
 its stills to the run, so you can see the look.
 
-Run both before opening a pull request; CI runs the same commands on Linux, and on Windows the command-line,
-rendering and helper tests (`SELFTEST_FILES=cli,render,unit`): without a GPU its software WebGL is too slow for the
-rest. On a slow machine `SELFTEST_TIMEOUT=600` gives each render 600 s instead of 180 s.
+Run both before opening a pull request; CI runs the same commands on Linux. On Windows and macOS it runs the
+tests that depend on the system (`SELFTEST_FILES=cli,frames,lib,render,unit`): without a GPU, software WebGL is too slow
+there for the rest. On a slow machine `SELFTEST_TIMEOUT=600` gives each render 600 s instead of 180 s.
 
 With Blender installed and `blender` on PATH, the self-test also renders one frame with the Blender template
 (`scripts/selftest/blender.test.mjs`, a few seconds on the CPU); without it that test is skipped, as on CI. The
@@ -33,6 +36,7 @@ line with the folder of your install.
 |---|---|
 | `cli.mjs` | Known options, parsing, sizes, still names |
 | `init.mjs` | `--init`: copies the starter into a new folder |
+| `hello.mjs` | `--hello`: renders `templates/hello` with the user's name |
 | `server.mjs` | Static server for the scene folder |
 | `tools.mjs` | Finds Chrome, ffmpeg and Blender; `--doctor` |
 | `chrome.mjs` | Starts and stops Chrome, DevTools client, page sessions, `--workers auto` |

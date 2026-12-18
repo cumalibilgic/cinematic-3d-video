@@ -1,0 +1,15 @@
+{
+  "name": "cinematic-3d-video",
+  "private": true,
+  "description": "Claude skill that writes a Three.js scene and renders it to an MP4 with headless Chrome and ffmpeg. No dependencies.",
+  "license": "MIT",
+  "repository": "github:cumalibilgic/cinematic-3d-video",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "cinematic-3d-video": "scripts/render.mjs" },
+  "files": ["scripts", "!scripts/selftest", "!scripts/selftest.mjs", "templates", "!templates/blender/preview.gif", "references", "SKILL.md"],
+  "scripts": {
+    "doctor": "node scripts/render.mjs --doctor",
+    "test": "node scripts/selftest.mjs"
+  }
+}
