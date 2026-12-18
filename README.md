@@ -34,6 +34,12 @@
 
 **3.** Claude writes the scene, checks a few still frames, renders the video and gives you the MP4.
 
+Want to see it work first? With the tools below installed, this makes a five-second video with your name in it:
+
+```bash
+npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
 ## Examples
 
 <table>

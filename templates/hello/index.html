@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hello video</title>
+<!-- The scene of `render.mjs --hello "NAME"`: a play button lands and the name (?name=) comes out of it. -->
+<link rel="stylesheet" href="../starter/fonts/fonts.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2a1090; }
+  #sky { position: fixed; inset: 0; background: radial-gradient(circle at 32% 16%, #8064ff 0%, #4a22d4 45%, #1b0a66 100%); }
+  canvas { position: relative; display: block; }
+  #text { position: fixed; left: 0; right: 0; top: 62%; text-align: center; color: #fff; font-family: Inter, sans-serif; }
+  #name { display: inline-block; white-space: pre; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+  #name span { display: inline-block; white-space: pre; }
+  #sub { margin-top: 1.6vmin; font-size: 3vmin; font-weight: 400; letter-spacing: .02em; color: #e4dcff; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "../starter/vendor/three/build/three.module.min.js",
+    "three/addons/": "../starter/vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="sky"></div>
+<div id="text"><div id="name"></div><div id="sub">My first 3D video, made with code</div></div>
+<script type="module">
+import { THREE, createStage, installTimeline, fontsReady, ease, seg, stagger, spring, rng, clamp01 } from '../starter/lib/stage.js';
+
+const DURATION = 5;
+const LAND = 0.75; // second the button lands: the hit in cues.json
+const name = (new URLSearchParams(location.search).get('name') || '').trim() || 'HELLO';
+
+// ---- the name, one span per letter, as large as the frame allows ------------------------------
+const nameEl = document.getElementById('name'), subEl = document.getElementById('sub');
+// Whole letters as a reader sees them, so an emoji or an accent is not cut in two.
+const letters = [...new Intl.Segmenter().segment(name)].map(({ segment }) => {
+  const s = document.createElement('span');
+  s.textContent = segment;
+  nameEl.append(s);
+  return s;
+});
+await fontsReady();
+const fit = () => {
+  const vmin = Math.min(innerWidth, innerHeight) / 100;
+  nameEl.style.fontSize = `${15 * vmin}px`;
+  nameEl.style.fontSize = `${15 * vmin * Math.min(1, (innerWidth * 0.84) / nameEl.offsetWidth)}px`;
+};
+fit();
+addEventListener('resize', fit);
+
+// ---- stage: transparent, over the CSS gradient -------------------------------------------------
+const stage = createStage({ alpha: true, envIntensity: 0.55, fov: 26 });
+const { scene, camera } = stage;
+
+// ---- a rounded play button ---------------------------------------------------------------------
+const R = 1.5, cut = 0.87;
+const corner = [0, 1, 2].map((i) => new THREE.Vector2(Math.cos((i * 2 * Math.PI) / 3) * R, Math.sin((i * 2 * Math.PI) / 3) * R));
+const shape = new THREE.Shape();
+corner.forEach((p, i) => {
+  const from = p.clone().add(corner[(i + 2) % 3].clone().sub(p).setLength(cut)), to = p.clone().add(corner[(i + 1) % 3].clone().sub(p).setLength(cut));
+  if (i) shape.lineTo(from.x, from.y); else shape.moveTo(from.x, from.y);
+  shape.quadraticCurveTo(p.x, p.y, to.x, to.y);
+});
+shape.closePath();
+const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.5, bevelEnabled: true, bevelSize: 0.3, bevelThickness: 0.3, bevelSegments: 24, curveSegments: 48 });
+geo.translate(0, 0, -0.25);
+const glossy = (color) => new THREE.MeshPhysicalMaterial({ color, metalness: 0, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 });
+const play = new THREE.Mesh(geo, glossy(0xff5a1f));
+scene.add(play);
+
+// ---- confetti thrown out when it lands: seeded, so every render is the same ----------------------
+const rand = rng(11);
+const kinds = [new THREE.SphereGeometry(0.11, 32, 24), new THREE.TorusGeometry(0.11, 0.045, 20, 48), new THREE.CapsuleGeometry(0.06, 0.16, 8, 24)];
+const paints = [0xffc23d, 0xff6fae, 0x5fd0ff, 0xffffff].map(glossy);
+const bits = Array.from({ length: 44 }, (_, i) => {
+  const mesh = new THREE.Mesh(kinds[i % 3], paints[i % 4]);
+  scene.add(mesh);
+  // Where it ends up, in shares of the frame (-1..1): above or below the text, never on it.
+  const low = i % 5 === 0;
+  return { mesh, x: rand() * 2.1 - 1.05, y: low ? -0.82 - rand() * 0.2 : -0.04 + rand() * 1.06, z: -1.6 + rand() * 1.6, spin: 1 + rand() * 3, size: 0.6 + rand() * 0.8, phase: rand() * 6.3 };
+});
+
+// ---- light: one key, a pink and a blue rim --------------------------------------------------------
+const light = (color, power, x, y, z) => { const l = new THREE.DirectionalLight(color, power); l.position.set(x, y, z); scene.add(l); };
+light(0xffffff, 1.9, -3, 6, 4);
+light(0xff7ad9, 2.2, -4, -5, 1);
+light(0x59b8ff, 3, 6, 1, -1.5);
+
+function update(t) {
+  // drop, squash on landing, then make room for the name
+  const fall = seg(t, 0.15, LAND - 0.15, (x) => x * x), land = spring(t, LAND, { freq: 2.2, damping: 0.3 });
+  const up = seg(t, 1.25, 0.8, ease.inOutCubic), squash = t < LAND ? 0 : (1 - land) * 0.22;
+  const size = 1.12 - 0.3 * up;
+  play.position.set(0.1, (1 - fall) * 3.6 + up * 0.72 + Math.sin(t * 1.7) * 0.03 * up, 0);
+  play.rotation.set(0.28, -0.5 - (1 - fall) * 2.2 + seg(t, 1.25, 1.1, ease.inOutCubic) * 2 * Math.PI + Math.sin(t * 1.1) * 0.08 * up, 0.04);
+  play.scale.set(size * (1 + squash), size * (1 - squash), size * (1 + squash));
+
+  // a slow push-in keeps the last seconds alive; a tall frame needs more distance to show the same width
+  const dist = (9.6 - 0.5 * seg(t, 0, DURATION, ease.inOutSine)) * Math.max(1, 1.05 / camera.aspect);
+  camera.position.set(0, 0, dist);
+  camera.lookAt(0, 0, 0);
+
+  const far = 9.1 * Math.max(1, 1.05 / camera.aspect), halfH = Math.tan((camera.fov * Math.PI) / 360);
+  for (const b of bits) {
+    const go = seg(t, LAND, 1.5, ease.outExpo);
+    b.mesh.visible = t > LAND;
+    const h = halfH * (far - b.z);
+    b.mesh.position.set(b.x * h * camera.aspect * go, b.y * h * go + Math.sin(t * 0.9 + b.phase) * 0.05, b.z);
+    b.mesh.rotation.set(t * b.spin * 0.5, t * b.spin * 0.4, b.phase);
+    b.mesh.scale.setScalar(Math.max(0.0001, b.size * seg(t, LAND, 0.35, ease.outBack)));
+  }
+
+  letters.forEach((s, i) => {
+    const k = stagger(t, i, 1.65, Math.min(0.06, 0.5 / letters.length), 0.55, ease.outBack);
+    s.style.opacity = String(clamp01(k * 2));
+    s.style.transform = `translateY(${(1 - k) * 60}%) scale(${0.6 + 0.4 * k})`;
+  });
+  subEl.style.opacity = String(seg(t, 2.5, 0.5, ease.outCubic));
+}
+
+await installTimeline({ duration: DURATION, update, render: stage.render });
+</script>
+</body>
+</html>

@@ -14,7 +14,17 @@ Bunların hepsini senin yerine Claude yapar. Bu sayfa, elle render almak ya da s
 
 ## Hızlı başlangıç
 
-Komutları repo klasöründe çalıştır:
+Tek komut, skill'i kurmadan, içinde adın geçen beş saniyelik bir video yapar. Node.js, ffmpeg, Chrome ya da Edge ve git gerekir.
+Video, bulunduğun klasöre `hello.mp4` adıyla yazılır:
+
+```powershell
+npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
+Reponun bir kopyasında aynısı `node scripts\render.mjs --hello "Ada"` komutudur. Telefon için `--size vertical`, başka bir dosya adı
+için `--out ada.mp4` ekle. Eksik bir araç varsa `--doctor` onu kuran komutu yazar.
+
+Sonrası için bunları repo klasöründe çalıştır:
 
 ```powershell
 # 1. Node, ffmpeg ve Chrome yerinde mi?
@@ -155,6 +165,7 @@ içeriğin değiştiğini söyleyen dosyalar (`Cache-Control: no-store` ya da `n
 | `scripts/selftest.mjs` | Testler, bkz. [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | `templates/starter/` | Three.js başlangıç sahnesi; Three.js ve yazı tipleri içinde |
 | `templates/blender/` | Blender şablonu (Cycles, varsa ekran kartında) |
+| `templates/hello/` | `--hello` komutunun sahnesi |
 | `templates/smoke-test.html` | Araçlarını deneyen küçük sahne |
 | `examples/` | Yukarıdaki örnekler |
 | `evals/` | Skill'in iki sürümünü aynı isteklerle karşılaştırır, bkz. [evals/README.md](../evals/README.md) |

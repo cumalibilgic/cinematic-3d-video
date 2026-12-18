@@ -14,7 +14,17 @@ Claude runs all of this for you. This page is for rendering by hand, or for chan
 
 ## Quick start
 
-Run these in the repository folder:
+One command makes a five-second video with your name in it, without installing the skill. It needs Node.js, ffmpeg, Chrome or Edge,
+and git, and writes `hello.mp4` to the current folder:
+
+```bash
+npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
+In a copy of the repository the same is `node scripts/render.mjs --hello "Ada"`. Add `--size vertical` for a phone, or `--out ada.mp4`
+for another name. If a tool is missing, `--doctor` prints the command that installs it.
+
+To go on from there, run these in the repository folder:
 
 ```bash
 # 1. check that Node, ffmpeg and Chrome are there
@@ -154,6 +164,7 @@ change (`Cache-Control: no-store` or `no-cache`) are not kept.
 | `scripts/selftest.mjs` | The tests, see [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | `templates/starter/` | The Three.js starter scene, with Three.js and the fonts |
 | `templates/blender/` | The Blender template (Cycles, on the GPU if there is one) |
+| `templates/hello/` | The scene of `--hello` |
 | `templates/smoke-test.html` | A small scene that checks your tools |
 | `examples/` | The scenes listed above |
 | `evals/` | Compares two versions of the skill on the same requests, see [evals/README.md](../evals/README.md) |

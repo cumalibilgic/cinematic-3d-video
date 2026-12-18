@@ -1,0 +1,6 @@
+[
+  { "sound": "whoosh", "at": 0.1, "dur": 0.7, "db": -6 },
+  { "sound": "hit", "at": 0.75, "db": -4 },
+  { "sound": "whoosh", "at": 1.25, "db": -10 },
+  { "sound": "chime", "at": 1.85, "db": -6 }
+]

@@ -485,3 +485,21 @@ test('page errors during a render exit non-zero unless --allow-errors', () => {
   ok([scene, '--stills', '0,0.6', '--out', path.join(tmp, 'errors-stills-ok'), '--allow-errors', ...SIZE]);
   ok([scene, '--stills', '0.2', '--out', path.join(tmp, 'errors-stills-clean'), ...SIZE]); // no error before t = 0.5
 });
+
+test('a missing ffmpeg or an old Node.js is reported with how to install it', () => {
+  const chrome = /^OK {2}Chrome or Edge — (.+)$/m.exec(ok(['--doctor']))[1];
+  const empty = fs.mkdtempSync(path.join(tmp, 'no-tools-'));
+  const env = { ...process.env, PATH: empty, Path: empty, CHROME_PATH: chrome };
+  const how = /Install it (with: .*ffmpeg|from https:\/\/ffmpeg\.org)/i;
+  const doctor = run(['--doctor'], { env });
+  assert.equal(doctor.code, 1, doctor.out);
+  assert.match(doctor.out, /MISSING {2}FFmpeg/);
+  assert.match(doctor.out, how);
+  const render = run([smoke, '--out', path.join(tmp, 'never.mp4')], { env });
+  assert.equal(render.code, 1, render.out);
+  assert.match(render.out, how);
+  // Node.js before 22 has no WebSocket; this switch takes it away.
+  const old = run([smoke, '--out', path.join(tmp, 'never.mp4')], { env: { ...process.env, NODE_OPTIONS: '--no-experimental-websocket' } });
+  assert.equal(old.code, 1, old.out);
+  assert.match(old.out, /Node\.js 22 or newer is needed.*Install it/);
+});

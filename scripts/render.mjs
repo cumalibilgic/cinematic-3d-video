@@ -13,6 +13,7 @@
  *   node render.mjs --doctor                              check the local toolchain
  *   node render.mjs --help                                this text
  *   node render.mjs --version                             print the version
+ *   node render.mjs --hello "Ada"                         make a first video with this name in it (hello.mp4, 5 s)
  *   node render.mjs --init my-video                       copy the starter scene into a new folder
  *   node render.mjs scene.html --check                    verify scene contract and WebGL without rendering
  *   node render.mjs scene.html --out video.mp4 [options]      render a video
@@ -88,8 +89,9 @@ import { once } from 'node:events';
 import { die, withTimeout } from './lib/util.mjs';
 import { parseArgs, parseNumberOpt, parseSizeOpt, stillName } from './lib/cli.mjs';
 import { initProject, nextSteps } from './lib/init.mjs';
+import { helloOptions, helloDone } from './lib/hello.mjs';
 import { startServer } from './lib/server.mjs';
-import { which, findChrome, runDoctor, sheetFont } from './lib/tools.mjs';
+import { which, findChrome, installHint, runDoctor, sheetFont } from './lib/tools.mjs';
 import { openSession, evaluate, SLOW_CAPTURE, captureSpeed, warmUp, autoWorkers } from './lib/chrome.mjs';
 import { analyseAudio, mixCues, muxSound, readSoundCues } from './lib/audio.mjs';
 import { encoderArgs, faststartArgs, writeGif } from './lib/encode.mjs';
@@ -103,7 +105,9 @@ import { QA_CHECKS, parseQaAllow, qaReport } from './lib/qa-report.mjs';
 const VERSION = '0.12.0';
 
 async function main() {
-  const o = parseArgs(process.argv.slice(2));
+  let o = parseArgs(process.argv.slice(2));
+  const hello = o.hello !== undefined && !o.help && !o.version && !o.doctor;
+  if (hello) o = helloOptions(o);
   const scene = o._[0];
   if (o.version) { console.log(VERSION); return; }
   if (o.doctor) {
@@ -248,17 +252,18 @@ async function main() {
   const textSamples = [];
 
   if (fromFrames) {
-    if (!which('ffmpeg')) die('ffmpeg not found on PATH. Install it (see README.md) and open a new terminal; `--doctor` checks the toolchain.');
+    if (!which('ffmpeg')) die(`ffmpeg not found on PATH. ${installHint('ffmpeg')}`);
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     await renderFrames(findFrames(o['from-frames']), { out, outBase, ext, fps, alpha, crf, preset, start: t0, end: endOpt ?? (durationOpt !== undefined ? t0 + durationOpt : undefined),
       musicFile, audioStart, audioFade, sfx, loudnorm, posterAt, gif, qa, qaFile, qaWhite, qaAllow, qaLoop, qaStrict });
     return;
   }
 
+  if (typeof WebSocket !== 'function') die(`Node.js 22 or newer is needed, and this is ${process.version}. ${installHint('node')}`);
   const chromePath = findChrome();
-  if (!chromePath) die('Chrome/Edge not found. Install Google Chrome or set CHROME_PATH to its executable.');
+  if (!chromePath) die(`Chrome/Edge not found. ${installHint('chrome')} If it is installed somewhere else, set CHROME_PATH to its executable.`);
   // Without this check a missing ffmpeg shows up as a render that never finishes (nothing drains the pipe).
-  if (((!stills && !check) || o.sheet || hasSound || qa) && !which('ffmpeg')) die('ffmpeg not found on PATH. Install it (see README.md) and open a new terminal; `--doctor` checks the toolchain.');
+  if (((!stills && !check) || o.sheet || hasSound || qa) && !which('ffmpeg')) die(`ffmpeg not found on PATH. ${installHint('ffmpeg')}`);
 
   const { server, port } = await startServer(root);
   const origin = `http://127.0.0.1:${port}`;
@@ -628,6 +633,7 @@ async function main() {
     }
     failOnPageErrors(pool);
     if (qaStrict && !qaResult.ok) die(`--qa-strict: QA reported ${qaResult.warnings.length} warning(s)`);
+    if (hello) console.log(helloDone(out));
   } finally {
     process.off('SIGINT', onSignal);
     process.off('SIGTERM', onSignal);

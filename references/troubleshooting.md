@@ -166,7 +166,7 @@ checks came to their limits.
 - Set `CHROME_PATH` to use a specific browser binary.
 
 ## ffmpeg
-- `ffmpeg not found on PATH`: install it and reopen the terminal.
+- `ffmpeg not found on PATH`: run the install command in the message, then open a new terminal and restart Claude Code.
 - Output plays but is huge: raise `--crf`. Output looks soft: lower `--crf` (16-18) and use `--scale 2`.
 - Colours look shifted in a player compared with the browser preview: every video output (MP4, and WebM/MOV with
   `--alpha`) is converted with the BT.709 matrix and tagged BT.709 (`ffprobe` shows `color_space=bt709`). If you re-encode it yourself, keep

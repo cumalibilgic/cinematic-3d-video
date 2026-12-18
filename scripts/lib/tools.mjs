@@ -20,6 +20,23 @@ export function which(name, { shims = false } = {}) {
   return null;
 }
 
+// How to install each tool, per system: the same commands as in the README.
+const INSTALL = {
+  win32: { node: 'winget install OpenJS.NodeJS.LTS', ffmpeg: 'winget install Gyan.FFmpeg', chrome: 'winget install Google.Chrome' },
+  darwin: { node: 'brew install node', ffmpeg: 'brew install ffmpeg', chrome: 'brew install --cask google-chrome' },
+};
+const DOWNLOAD = { node: 'https://nodejs.org/en/download', ffmpeg: 'https://ffmpeg.org/download.html', chrome: 'https://www.google.com/chrome/' };
+// Linux: only ffmpeg is the same package everywhere; distributions often ship an older Node.js, and Ubuntu's Chromium is a snap.
+const LINUX_FFMPEG = [['apt-get', 'sudo apt-get install -y ffmpeg'], ['dnf', 'sudo dnf install -y ffmpeg-free'], ['pacman', 'sudo pacman -S ffmpeg']];
+
+/** One sentence that says how to install a tool ('node', 'ffmpeg' or 'chrome') on this system. */
+export function installHint(tool, { platform = process.platform, has = which } = {}) {
+  const command = INSTALL[platform]?.[tool] ?? (platform === 'linux' && tool === 'ffmpeg' ? LINUX_FFMPEG.find(([manager]) => has(manager))?.[1] : undefined);
+  if (!command) return `Install it from ${DOWNLOAD[tool]}, then open a new terminal.`;
+  const brew = platform === 'darwin' && !has('brew') ? ' (needs Homebrew, https://brew.sh)' : '';
+  return `Install it with: ${command}${brew}, then open a new terminal.`;
+}
+
 export function findChrome() {
   if (process.env.CHROME_PATH) {
     if (!fs.existsSync(process.env.CHROME_PATH)) {
@@ -80,7 +97,7 @@ export function runDoctor() {
   };
 
   const nodeMajor = Number(process.versions.node.split('.')[0]);
-  report('Node.js 22+', Number.isFinite(nodeMajor) && nodeMajor >= 22, `v${process.versions.node}`);
+  report('Node.js 22+', Number.isFinite(nodeMajor) && nodeMajor >= 22, `v${process.versions.node}${nodeMajor >= 22 ? '' : `. ${installHint('node')}`}`);
   report('Built-in WebSocket', typeof globalThis.WebSocket === 'function',
     typeof globalThis.WebSocket === 'function' ? 'available' : 'upgrade Node.js to 22 or newer');
 
@@ -89,7 +106,7 @@ export function runDoctor() {
     return shim ? `only ${shim} was found, a wrapper script Node.js cannot start; put the folder with ${name}.exe on PATH ahead of it` : hint;
   };
   const ffmpegPath = which('ffmpeg');
-  report('FFmpeg', Boolean(ffmpegPath), ffmpegPath || missing('ffmpeg', 'install FFmpeg and add it to PATH'));
+  report('FFmpeg', Boolean(ffmpegPath), ffmpegPath || missing('ffmpeg', installHint('ffmpeg')));
   const ffprobePath = which('ffprobe');
   report('ffprobe', Boolean(ffprobePath), ffprobePath || missing('ffprobe', 'ships with FFmpeg; used to verify finished videos. Reinstall a full FFmpeg build'));
   if (ffmpegPath) {
@@ -113,7 +130,7 @@ export function runDoctor() {
   let chromeDetail = null;
   try {
     chromePath = findChrome();
-    chromeDetail = chromePath || 'install Chrome/Edge or set CHROME_PATH';
+    chromeDetail = chromePath || `${installHint('chrome')} If it is installed somewhere else, set CHROME_PATH`;
   } catch (err) {
     chromeDetail = err.message;
   }
@@ -134,7 +151,7 @@ export function runDoctor() {
   }
 
   console.log(failed
-    ? '\nToolchain is incomplete. Follow the install steps in README.md, then run --doctor again.'
+    ? '\nToolchain is incomplete. Install what is marked MISSING, open a new terminal (and restart Claude Code, so it sees the new tools), then run --doctor again.'
     : `\nToolchain checks passed${limited ? ' (the optional features marked above are unavailable)' : ''}. Run the smoke-test render to verify WebGL and video encoding.`);
   return !failed;
 }
