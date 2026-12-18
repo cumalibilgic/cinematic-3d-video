@@ -503,3 +503,29 @@ test('a missing ffmpeg or an old Node.js is reported with how to install it', ()
   assert.equal(old.code, 1, old.out);
   assert.match(old.out, /Node\.js 22 or newer is needed.*Install it/);
 });
+
+test('a scene that breaks before it is ready stops soon and names the error; a slow one is waited for', async () => {
+  const broken = {
+    throws: ['<script>window.__duration = 1; nothing.here();</script>', /before it set window\.__ready.*nothing is not defined/],
+    rejects: ['<script type="module">await Promise.reject(new Error("no model"));</script>', /before it set window\.__ready.*no model/],
+    'no-script': ['<script type="module">import "./nope.js"; window.__ready = true;</script>', /before it set window\.__ready.*could not load the script .*nope\.js/],
+  };
+  for (const [name, [html, message]] of Object.entries(broken)) {
+    // Far more patience than the test has: passing means that the renderer did not wait for --timeout.
+    const r = run([writeScene(`broken-${name}`, html), '--check', '--timeout', '900', ...SIZE]);
+    assert.equal(r.code, 1, `${name}: ${r.out}`);
+    assert.match(r.out, message);
+  }
+  // An error does not end a scene that still waits for a file: this one takes longer than the renderer's patience.
+  const server = spawn(process.execPath, ['-e', `require('http').createServer((q, r) => setTimeout(() => { r.setHeader('Access-Control-Allow-Origin', '*'); r.end('1'); }, 5000)).listen(0, '127.0.0.1', function () { console.log(this.address().port); })`], { stdio: ['ignore', 'pipe', 'inherit'] });
+  try {
+    const port = await new Promise((resolve) => server.stdout.once('data', (d) => resolve(Number(d))));
+    const ready = 'window.__duration = 1; window.seek = () => {}; window.__ready = true;';
+    const slow = run([writeScene('broken-but-loading', `<script>fetch('http://127.0.0.1:${port}/model').then((r) => r.text()).then(() => { ${ready} });</script><script>nothing.here();</script>`), '--check', '--no-cache', ...SIZE]);
+    assert.match(slow.out, /scene reported 1 error/, slow.out); // it became ready, and --check then reports the error
+    assert.doesNotMatch(slow.out, /before it set window/);
+  } finally { server.kill(); }
+  // --allow-errors keeps waiting: this scene recovers after the renderer would have given up.
+  const late = run([writeScene('broken-then-ready', '<script>setTimeout(() => { window.__duration = 1; window.seek = () => {}; window.__ready = true; }, 5000); nothing.here();</script>'), '--stills', '0', '--allow-errors', '--out', path.join(tmp, 'late'), ...SIZE]);
+  assert.equal(late.code, 0, late.out);
+});

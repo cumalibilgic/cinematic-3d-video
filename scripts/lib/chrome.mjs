@@ -158,6 +158,8 @@ async function attachSession(chrome, { width, height, scale, verbose, alpha, cac
   if (cache) await enableCache(cdp, S, sessionId, cache);
   const urls = new Map();
   const errors = [];
+  const loading = new Set(); // requests without an answer yet
+  let stopped = null; // the first error that ends a script: an uncaught exception, or a script that did not load
   const logErr = (tag, detail) => {
     console.error(`\n[${tag}] ${detail}`);
     errors.push(`${tag}: ${detail}`);
@@ -165,6 +167,10 @@ async function attachSession(chrome, { width, height, scale, verbose, alpha, cac
   cdp.on((m) => {
     if (m.sessionId !== sessionId) return;
     // Failed script/module/asset loads (e.g. the CDN is unreachable) are the most common reason a scene never becomes ready.
+    if (m.method === 'Network.requestWillBeSent') loading.add(m.params.requestId);
+    else if (m.method === 'Network.loadingFinished' || m.method === 'Network.loadingFailed') loading.delete(m.params.requestId);
+    const noScript = m.params?.type === 'Script' && ((m.method === 'Network.loadingFailed' && !m.params.canceled) || (m.method === 'Network.responseReceived' && m.params.response.status >= 400));
+    if (noScript) stopped ??= `could not load the script ${m.params.response?.url || urls.get(m.params.requestId) || ''}`.trim();
     if (m.method === 'Network.requestWillBeSent') urls.set(m.params.requestId, m.params.request.url);
     // A cache miss for a request the page never sent is DevTools reading a stylesheet back from the cache (the CSS
     // domain does that when the font check enables it), not a load of the scene.
@@ -175,6 +181,7 @@ async function attachSession(chrome, { width, height, scale, verbose, alpha, cac
     if (m.method === 'Runtime.exceptionThrown') {
       const d = m.params.exceptionDetails;
       logErr('page error', d.exception?.description || d.text);
+      stopped ??= String(d.exception?.description || d.text).split('\n')[0];
     } else if (m.method === 'Runtime.consoleAPICalled') {
       const text = m.params.args.map((a) => a.value ?? a.description ?? '').join(' ');
       if (m.params.type === 'error') logErr('page console.error', text);
@@ -194,7 +201,9 @@ async function attachSession(chrome, { width, height, scale, verbose, alpha, cac
     removeProfile(chrome.userDir);
   };
   const gl = probeGl ? await evaluate(S, GL_PROBE) : null; // the first call that needs the GPU process
-  return { S, close, errors, gl };
+  // Why the scene cannot become ready any more, or null: a script ended with an error and nothing is loading.
+  const brokenBy = () => (stopped && !loading.size ? stopped : null);
+  return { S, close, errors, gl, brokenBy };
 }
 
 export async function evaluate(S, expression) {

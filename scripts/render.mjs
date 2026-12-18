@@ -58,7 +58,8 @@
  *   --query "a=1&b"              append a query string to the scene URL (the page can read it from location.search)
  *   --port 5173                  port for --serve (default 5173; 0 for a random free port)
  *   --verbose                    print the page's console.log output as well
- *   --allow-errors               exit 0 even if the page threw, logged console.error or failed a load during the render
+ *   --allow-errors               exit 0 even if the page threw, logged console.error or failed a load during the render, and
+ *                                wait the whole --timeout for a scene that threw before it was ready
  *   --blur 8 --shutter 0.5       motion blur: average N sub-frames spread over a shutter of 0.5 frame
  *   --alpha                      transparent background; out must end in .webm (VP9) or .mov (ProRes 4444)
  *   --workers 4                  render with N parallel Chrome instances (big win on software WebGL / many cores);
@@ -103,6 +104,9 @@ import { QA_CHECKS, parseQaAllow, qaReport } from './lib/qa-report.mjs';
 
 // Keep in step with the newest release in CHANGELOG.md (the self-test checks it).
 const VERSION = '0.12.0';
+
+// A scene that has thrown an error, loads nothing and is still not ready gets this long to recover (a timer, a retry).
+const BROKEN_MS = 3000;
 
 async function main() {
   let o = parseArgs(process.argv.slice(2));
@@ -315,21 +319,28 @@ async function main() {
     if (!glName) die('WebGL is not available in headless Chrome on this machine. Try --gl software.');
     console.error(`WebGL renderer: ${glName}`);
 
-    const prepare = async (S) => {
+    const prepare = async ({ S, brokenBy }) => {
       const deadline = Date.now() + timeout * 1000;
       const notReady = 'The scene never set window.__ready = true. See references/contract.md (check the page console output above for errors).';
       // A page stuck in a loop never answers, so every call is bounded by the --timeout deadline, not only the polling.
       const bounded = (p) => withTimeout(p, Math.max(1000, deadline - Date.now()),
         `The scene did not answer within --timeout ${timeout}s (is a script stuck in an endless loop?). ${notReady}`);
+      let brokenSince = null;
       await bounded(S('Page.navigate', { url }));
       while (!(await bounded(evaluate(S, 'window.__ready === true')))) {
         if (Date.now() > deadline) die(notReady);
+        // Broken for BROKEN_MS on end: the rest of --timeout would be spent waiting for nothing.
+        const why = o['allow-errors'] ? null : brokenBy();
+        if (!why) brokenSince = null;
+        else if (Date.now() - (brokenSince ??= Date.now()) >= BROKEN_MS) {
+          die(`The scene stopped with an error before it set window.__ready = true: ${why}\nFix the scene, or pass --allow-errors to wait for the whole --timeout (${timeout}s) anyway.`);
+        }
         await new Promise((r) => setTimeout(r, 100));
       }
       if (!(await bounded(evaluate(S, 'typeof window.seek === "function"')))) die('The scene did not define window.seek(t). See references/contract.md.');
     };
 
-    await prepare(probe.S);
+    await prepare(probe);
     const sceneDuration = await evaluate(probe.S, 'window.__duration');
     const t1 = endOpt !== undefined ? endOpt : durationOpt !== undefined ? t0 + durationOpt : sceneDuration;
     if (!stills && endOpt === undefined && durationOpt === undefined && Number.isFinite(sceneDuration) && sceneDuration > 0 && t0 >= sceneDuration) {
@@ -350,12 +361,12 @@ async function main() {
       console.error(`Audio envelope: ${audio.rms.length} samples (${audio.rate}/s) injected as window.__audio`);
       await closeAll();
       probe = await open(software, audio);
-      await prepare(probe.S);
+      await prepare(probe);
     } else if (audioFile && stills) {
       audio = analyseAudio(audioFile, Math.max(...stills) + 1, audioStart);
       await closeAll();
       probe = await open(software, audio);
-      await prepare(probe.S);
+      await prepare(probe);
     }
 
     // --compositing auto: when the screenshot itself is the slow step (about 600 ms at any size on an AMD laptop with
@@ -370,7 +381,7 @@ async function main() {
         cpuCompositing = true;
         await closeAll();
         probe = await open(software, audio);
-        await prepare(probe.S);
+        await prepare(probe);
         warm = false;
       }
     }
@@ -573,7 +584,7 @@ async function main() {
     // allSettled, so a failed start never leaves another instance launching after cleanup has run.
     const launches = await Promise.allSettled(Array.from({ length: nWorkers - 1 }, async () => {
       const s = await open(software, audio);
-      await prepare(s.S);
+      await prepare(s);
       await warmUp(s.S, t0);
       return s;
     }));
