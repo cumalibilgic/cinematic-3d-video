@@ -103,7 +103,7 @@ import { TEXT_PROBE, coverEvery, qaText, HIDE_TEXT, SHOW_TEXT, qaContrast } from
 import { QA_CHECKS, parseQaAllow, qaReport } from './lib/qa-report.mjs';
 
 // Keep in step with the newest release in CHANGELOG.md (the self-test checks it).
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 
 // A scene that has thrown an error, loads nothing and is still not ready gets this long to recover (a timer, a retry).
 const BROKEN_MS = 3000;

@@ -4,6 +4,13 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-19
+
+A first video now takes one command: `npx github:cumalibilgic/cinematic-3d-video --hello "Ada"` makes five seconds with sound
+and your name, without installing the skill. When a tool is missing, you get the command that installs it, and a scene that
+breaks while it starts is reported in seconds instead of after a minute. Existing scenes need no change, except one that throws an
+error and becomes ready later by itself: it needs `--allow-errors`.
+
 ### Added
 - `--hello "Ada"` makes a first video with one command: five seconds with sound and your name, written to `hello.mp4`. It also runs
   without a copy of the repository: `npx github:cumalibilgic/cinematic-3d-video --hello "Ada"`.
@@ -12,7 +19,8 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ### Changed
 - When Node.js, ffmpeg or Chrome is missing, `--doctor` and the renderer print the command that installs it on your system.
-- An installed plugin now updates when a new release comes out, not after every commit on `main`.
+- An installed plugin gets something new only with a release, not with every commit on `main`. The READMEs say how to update it,
+  and how to turn on automatic updates.
 - `.gitattributes` is gone: the plugin directory refuses a repository with `export-ignore`. The release zip still leaves
   out the evals and preview images; the command in `CONTRIBUTING.md` now names them.
 
