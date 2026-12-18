@@ -84,6 +84,9 @@ claude plugin marketplace update cinematic-3d-video
 claude plugin update cinematic-3d-video@cinematic-3d-video
 ```
 
+To get new releases automatically, turn it on once: type `/plugin` in Claude Code, open the **Marketplaces** tab, select
+`cinematic-3d-video` and turn on auto-update. It is off by default.
+
 On Claude Code older than 2.1.275, add the marketplace first:
 
 ```
@@ -117,8 +120,7 @@ git clone https://github.com/cumalibilgic/cinematic-3d-video "$env:USERPROFILE\.
 ```
 
 Run `git pull` in that folder to update. `git clone` follows `main`, where finished work lands between
-[releases](https://github.com/cumalibilgic/cinematic-3d-video/releases); an installed plugin updates when a new release comes
-out. To keep the folder on the latest release, run this in it, and again after `git fetch` to move to a newer one:
+[releases](https://github.com/cumalibilgic/cinematic-3d-video/releases); an installed plugin gets only releases. To keep the folder on the latest release, run this in it, and again after `git fetch` to move to a newer one:
 
 ```bash
 git checkout "$(git describe --tags --abbrev=0 origin/main)"

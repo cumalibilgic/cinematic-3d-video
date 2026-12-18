@@ -84,6 +84,9 @@ claude plugin marketplace update cinematic-3d-video
 claude plugin update cinematic-3d-video@cinematic-3d-video
 ```
 
+Yeni sürümlerin kendiliğinden gelmesi için bunu bir kez aç: Claude Code'da `/plugin` yaz, **Marketplaces** sekmesinde
+`cinematic-3d-video`'yu seç ve otomatik güncellemeyi (auto-update) aç. Varsayılan olarak kapalıdır.
+
 Claude Code sürümün 2.1.275'ten eskiyse önce marketplace'i ekle:
 
 ```
@@ -118,8 +121,8 @@ git clone https://github.com/cumalibilgic/cinematic-3d-video "$env:USERPROFILE\.
 ```
 
 Güncellemek için o klasörde `git pull` çalıştır. `git clone`, `main` dalını izler; biten işler
-[sürümler](https://github.com/cumalibilgic/cinematic-3d-video/releases) arasında oraya eklenir. Kurulu plugin ise yeni sürüm
-çıkınca güncellenir. Klasörde son sürümde kalmak için şunu çalıştır, yeni sürüme geçerken `git fetch` sonrasında tekrarla:
+[sürümler](https://github.com/cumalibilgic/cinematic-3d-video/releases) arasında oraya eklenir. Kurulu plugin ise yalnızca
+sürümleri alır. Klasörde son sürümde kalmak için şunu çalıştır, yeni sürüme geçerken `git fetch` sonrasında tekrarla:
 
 ```bash
 git checkout "$(git describe --tags --abbrev=0 origin/main)"
