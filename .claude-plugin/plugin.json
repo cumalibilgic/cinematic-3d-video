@@ -1,0 +1,14 @@
+{
+  "name": "cinematic-3d-video",
+  "displayName": "Cinematic 3D Video",
+  "version": "0.12.0",
+  "description": "Type one sentence, get a rendered 3D video: logo and title reveals, product turntables, launch films, social clips and camera fly-throughs as MP4. Claude writes a Three.js scene and renders it on your computer, frame by frame. Needs Node 22+, ffmpeg and Chrome or Edge.",
+  "author": {
+    "name": "cumalibilgic",
+    "url": "https://github.com/cumalibilgic"
+  },
+  "homepage": "https://github.com/cumalibilgic/cinematic-3d-video",
+  "repository": "https://github.com/cumalibilgic/cinematic-3d-video",
+  "license": "MIT",
+  "keywords": ["3d", "video", "animation", "threejs", "ffmpeg", "motion-graphics", "headless-chrome"]
+}

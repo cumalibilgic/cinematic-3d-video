@@ -111,9 +111,9 @@ git clone https://github.com/cumalibilgic/cinematic-3d-video ~/.claude/skills/ci
 git clone https://github.com/cumalibilgic/cinematic-3d-video "$env:USERPROFILE\.claude\skills\cinematic-3d-video"
 ```
 
-Güncellemek için o klasörde `git pull` çalıştır. Plugin ve `git clone`, `main` dalını izler; biten işler
-[sürümler](https://github.com/cumalibilgic/cinematic-3d-video/releases) arasında oraya eklenir. Son sürümde kalmak için
-klasörde şunu çalıştır, yeni sürüme geçerken `git fetch` sonrasında tekrarla:
+Güncellemek için o klasörde `git pull` çalıştır. `git clone`, `main` dalını izler; biten işler
+[sürümler](https://github.com/cumalibilgic/cinematic-3d-video/releases) arasında oraya eklenir. Kurulu plugin ise yeni sürüm
+çıkınca güncellenir. Klasörde son sürümde kalmak için şunu çalıştır, yeni sürüme geçerken `git fetch` sonrasında tekrarla:
 
 ```bash
 git checkout "$(git describe --tags --abbrev=0 origin/main)"
