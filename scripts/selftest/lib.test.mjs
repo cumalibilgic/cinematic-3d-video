@@ -103,6 +103,9 @@ test('audio: built-in sounds are valid, start and end quietly, and are the same 
     assert.ok(wav.equals(makeSound(name)), `${name} differs between runs`);
   }
   assert.equal(makeSound('drone', 3).length, 44 + 3 * 48000 * 2);
+  assert.throws(() => makeSound('unknown'), /no built-in sound "unknown"/);
+  assert.throws(() => makeSound('hit', 0), /duration must be a number of seconds, 0\.02 to 600/);
+  assert.throws(() => makeSound('hit', NaN), /duration must be a number of seconds, 0\.02 to 600/);
   const json = path.join(tmp, 'built-in.json');
   const read = (cue) => { fs.writeFileSync(json, JSON.stringify([cue])); return readSoundCues(json); };
   assert.deepEqual(read({ sound: 'hit', at: 1 }), [{ sound: 'hit', at: 1, db: 0 }]);

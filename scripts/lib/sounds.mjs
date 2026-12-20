@@ -35,14 +35,20 @@ const SOUNDS = {
 export const SOUND_NAMES = Object.keys(SOUNDS);
 
 /** A built-in sound as a mono 16-bit WAV file (a Buffer). */
-export function makeSound(name, dur = SOUNDS[name].dur) {
-  const { peak, make } = SOUNDS[name], n = Math.max(1, Math.round(dur * RATE)), at = make(dur), x = new Float64Array(n);
+export function makeSound(name, dur) {
+  if (!Object.hasOwn(SOUNDS, name)) throw new Error(`no built-in sound "${name}" (there are: ${SOUND_NAMES.join(', ')})`);
+  const entry = SOUNDS[name];
+  const length = dur === undefined ? entry.dur : dur;
+  if (typeof length !== 'number' || !Number.isFinite(length) || length < 0.02 || length > 600) {
+    throw new Error(`sound "${name}" duration must be a number of seconds, 0.02 to 600 (got ${dur})`);
+  }
+  const { peak, make } = entry, n = Math.max(1, Math.round(length * RATE)), at = make(length), x = new Float64Array(n);
   // Soft edges, so nothing starts or ends with a click; the drone comes and goes slowly.
-  const fadeIn = name === 'drone' ? Math.min(1.5, dur / 3) : 0.002, fadeOut = name === 'drone' ? Math.min(2, dur / 3) : Math.min(0.03, dur / 3);
+  const fadeIn = name === 'drone' ? Math.min(1.5, length / 3) : 0.002, fadeOut = name === 'drone' ? Math.min(2, length / 3) : Math.min(0.03, length / 3);
   let most = 1e-9;
   for (let i = 0; i < n; i++) {
     const t = i / RATE;
-    x[i] = at(t) * Math.min(1, t / fadeIn, (dur - t) / fadeOut);
+    x[i] = at(t) * Math.min(1, t / fadeIn, (length - t) / fadeOut);
     most = Math.max(most, Math.abs(x[i]));
   }
   const wav = Buffer.alloc(44 + n * 2);
