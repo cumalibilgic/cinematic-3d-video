@@ -34,7 +34,7 @@ export function writeGif(input, file, { width, height, fps }) {
   // The recipe from references/formats.md: a palette built from the clip itself, so gradients do not band.
   const rate = Math.min(15, fps);
   const size = width >= height ? `${Math.min(640, width)}:-2` : `-2:${Math.min(640, height)}`;
-  const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...input, '-vf',
+  const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-nostdin', ...input, '-vf',
     `fps=${rate},scale=${size}:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
     '-loop', '0', file]);
   if (r.error || r.status !== 0) die(`could not write the GIF: ${r.stderr || r.error?.message || `exit code ${r.status}`}`);

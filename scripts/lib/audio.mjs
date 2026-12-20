@@ -11,7 +11,7 @@ export function analyseAudio(file, seconds, offset = 0) {
   const sr = 8000, rate = 60;
   // First sample of window f. 8000 / 60 is not a whole number: windows of one fixed size would drift from the sound.
   const at = (f) => Math.round(f * sr / rate);
-  const r = spawnSync('ffmpeg', ['-v', 'error', ...(offset ? ['-ss', String(offset)] : []), '-i', file, '-t', String(seconds), '-ac', '1', '-ar', String(sr), '-f', 's16le', '-'], { maxBuffer: 1 << 30 });
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-nostdin', ...(offset ? ['-ss', String(offset)] : []), '-i', file, '-t', String(seconds), '-ac', '1', '-ar', String(sr), '-f', 's16le', '-'], { maxBuffer: 1 << 30 });
   if (r.error || r.status !== 0) die(`could not decode the audio file: ${file}${r.stderr?.length ? '\n' + r.stderr : ''}`);
   const buf = r.stdout, frames = Math.floor(Math.floor(buf.length / 2) * rate / sr);
   const aLow = 1 - Math.exp(-2 * Math.PI * 200 / sr), aMid = 1 - Math.exp(-2 * Math.PI * 2000 / sr);
@@ -138,6 +138,6 @@ export function muxSound({ video, final, ext, audioFile, from, seconds, soundSec
   ];
   const af = filters.length ? ['-af', filters.join(',')] : [];
   // -t (the video's length), not -shortest: a track shorter than the video must end early, not cut the video.
-  const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', video, '-ss', String(from), '-i', audioFile, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...af, ...ac, '-t', String(seconds), ...faststart, final]);
+  const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-nostdin', '-i', video, '-ss', String(from), '-i', audioFile, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...af, ...ac, '-t', String(seconds), ...faststart, final]);
   if (r.error || r.status !== 0) die(`could not add the audio track: ${r.stderr || r.error?.message || `exit code ${r.status}`}`);
 }
