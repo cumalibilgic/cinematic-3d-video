@@ -28,11 +28,15 @@ const SOUNDS = {
   hit: { dur: 1.4, peak: 0.8, make: () => { const n = noise(3), f = band(0.8); let ph = 0; return (t) => { ph += (42 + 110 * Math.exp(-t * 22)) / RATE; return Math.sin(TAU * ph) * Math.exp(-t * 3.6) + 0.7 * f(n(), 1400) * Math.exp(-t * 38); }; } },
   click: { dur: 0.06, peak: 0.35, make: () => { const n = noise(4); return (t) => (0.5 * n() + Math.sin(TAU * 2100 * t)) * Math.exp(-t * 130); } },
   pop: { dur: 0.16, peak: 0.4, make: () => { let ph = 0; return (t) => { ph += (320 + 620 * Math.min(1, t / 0.06)) / RATE; return Math.sin(TAU * ph) * Math.exp(-t * 26); }; } },
+  ping: { dur: 0.45, peak: 0.38, make: () => (t) => (Math.sin(TAU * 1046.5 * t) + 0.35 * Math.sin(TAU * 2093 * t) * Math.exp(-t * 6)) * Math.exp(-t * 9) },
+  boom: { dur: 2.2, peak: 0.8, make: () => { const n = noise(6), f = band(0.7); let ph = 0; return (t) => { ph += (32 + 65 * Math.exp(-t * 9)) / RATE; return Math.sin(TAU * ph) * Math.exp(-t * 2.1) + 0.45 * f(n(), 260) * Math.exp(-t * 14); }; } },
+  glitch: { dur: 0.28, peak: 0.45, make: () => { const n = noise(7), f = band(2.2); return (t) => { const gate = ((Math.floor(t * 55) * 37) % 5) < 3 ? 1 : 0.08; const hz = 420 + ((Math.floor(t * 32) * 197) % 1800); return gate * (0.65 * f(n(), hz) + 0.35 * Math.sign(Math.sin(TAU * hz * 0.25 * t))); }; } },
   chime: { dur: 2.4, peak: 0.35, make: () => (t) => [[880, 1, 2], [1318.5, 0.6, 2.6], [1760, 0.35, 3.6], [2637, 0.2, 5]].reduce((s, [hz, a, fall]) => s + a * Math.sin(TAU * hz * t) * Math.exp(-t * fall), 0) },
   // A quiet bed under a whole video: give it the video's length as "dur".
   drone: { dur: 10, peak: 0.25, make: () => { const n = noise(5), f = band(0.7); return (t) => [[55, 1], [82.41, 0.7], [110, 0.5], [110.4, 0.5], [164.81, 0.25]].reduce((s, [hz, a], i) => s + a * Math.sin(TAU * hz * t) * (0.75 + 0.25 * Math.sin(TAU * t * (0.07 + 0.03 * i) + i)), 0) + 0.25 * f(n(), 500); } },
 };
 export const SOUND_NAMES = Object.keys(SOUNDS);
+export const SOUND_LIST = SOUND_NAMES.map((name) => ({ name, dur: SOUNDS[name].dur }));
 
 /** A built-in sound as a mono 16-bit WAV file (a Buffer). */
 export function makeSound(name, dur = SOUNDS[name].dur) {

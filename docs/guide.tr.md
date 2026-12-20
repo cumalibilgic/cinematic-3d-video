@@ -71,7 +71,7 @@ Bunları `node scripts\render.mjs my-video\index.html` komutunun sonuna ekle. Ta
 | `--audio muzik.mp3` | Müzik ekler. Sahne ses şiddetini `audio(t)` ile okuyabilir |
 | `--audio-start 30` | Müziği 30. saniyesinden, örneğin nakarattan başlatır |
 | `--audio-fade 1.5` | Müziği aniden kesmez, son 1,5 saniyede kısarak bitirir (`--sfx` sesleri kısılmaz; müzik yoksa onlar kısılır) |
-| `--sfx efektler.json` | Sahnenin belirli anlarına ses efekti koyar: `[{ "file": "vurus.wav", "at": 2.5 }]`. Dosyan yoksa hazır sesleri kullan: `{ "sound": "whoosh", "at": 1 }`; diğerleri `riser`, `hit`, `click`, `pop`, `chime` ve `drone` |
+| `--sfx efektler.json` | Sahnenin belirli anlarına ses efekti koyar: `[{ "file": "vurus.wav", "at": 2.5 }]`. Dosyan yoksa hazır sesleri kullan: `{ "sound": "whoosh", "at": 1 }`; diğerleri `riser`, `hit`, `click`, `pop`, `ping`, `boom`, `glitch`, `chime` ve `drone` (`--list-sounds` listeler) |
 | `--loudnorm` | Sesi çoğu video platformunun seviyesi olan -14 LUFS'e getirir |
 
 ### Çıktı

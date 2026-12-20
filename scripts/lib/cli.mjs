@@ -2,14 +2,14 @@
 import { die } from './util.mjs';
 
 const KNOWN_FLAGS = new Set([
-  'doctor', 'help', 'version', 'init', 'hello', 'from-frames', 'root', 'serve', 'port', 'size', 'width', 'height', 'fps', 'scale',
+  'doctor', 'help', 'version', 'list-sounds', 'init', 'hello', 'from-frames', 'root', 'serve', 'port', 'size', 'width', 'height', 'fps', 'scale',
   'stills', 'sheet', 'check', 'alpha', 'out', 'png', 'blur', 'shutter', 'workers',
   'timeout', 'crf', 'preset', 'start', 'end', 'duration', 'gl', 'audio', 'query',
   'no-cache', 'cache-dir', 'verbose', 'allow-errors', 'qa', 'qa-strict', 'qa-white', 'qa-allow', 'qa-loop',
   'audio-fade', 'audio-start', 'poster', 'gif', 'compositing', 'sfx', 'loudnorm',
 ]);
 // Switches that never take a value: `--check scene.html` must not read the scene path as the value of --check.
-const BOOLEAN_FLAGS = new Set(['doctor', 'help', 'version', 'serve', 'sheet', 'check', 'alpha', 'png', 'verbose', 'no-cache', 'allow-errors', 'qa', 'qa-strict', 'qa-loop', 'gif']);
+const BOOLEAN_FLAGS = new Set(['doctor', 'help', 'version', 'list-sounds', 'serve', 'sheet', 'check', 'alpha', 'png', 'verbose', 'no-cache', 'allow-errors', 'qa', 'qa-strict', 'qa-loop', 'gif']);
 
 export function closestFlag(name) {
   let best = null, bestDist = 4;
@@ -79,8 +79,11 @@ const SIZE_PRESETS = {
   vertical: [1080, 1920],
   reels: [1080, 1920],
   shorts: [1080, 1920],
+  story: [1080, 1920],
+  tiktok: [1080, 1920],
   portrait: [1080, 1350], // 4:5, the tallest a feed post shows
   square: [1080, 1080],
+  ultrawide: [2560, 1080],
 };
 
 export function parseSizeOpt(val) {
