@@ -25,9 +25,14 @@ export const ease = {
   inOutCubic: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
   outCubic: (t) => 1 - Math.pow(1 - t, 3),
   inCubic: (t) => t * t * t,
+  inQuart: (t) => t * t * t * t,
+  outQuart: (t) => 1 - Math.pow(1 - t, 4),
+  inOutQuart: (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2),
   outExpo: (t) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
   inOutExpo: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2),
+  inBack: (t) => { const c1 = 1.70158, c3 = c1 + 1; return c3 * t * t * t - c1 * t * t; },
   outBack: (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+  inOutBack: (t) => { const c1 = 1.70158, c2 = c1 * 1.525; return t < 0.5 ? (Math.pow(2 * t, 2) * ((c2 + 1) * 2 * t - c2)) / 2 : (Math.pow(2 * t - 2, 2) * ((c2 + 1) * (2 * t - 2) + c2) + 2) / 2; },
   outElastic: (t) => (t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1),
 };
 
@@ -37,6 +42,33 @@ export const ease = {
  */
 export const seg = (t, start, dur, fn = ease.inOutCubic) =>
   fn(dur <= 0 ? (t >= start ? 1 : 0) : clamp01((t - start) / dur));
+
+/**
+ * Envelope that fades from 0 to 1 over `fadeIn`, holds at 1, and fades back to 0 over `fadeOut`
+ * within [start, start + dur]. Ideal for titles, overlays and temporary glows.
+ * If fadeIn + fadeOut exceeds dur, both are scaled down proportionally so it never jumps.
+ */
+export function envelope(t, start, dur, fadeIn = 0.4, fadeOut = fadeIn, fn = ease.inOutCubic) {
+  if (dur <= 0 || t <= start || t >= start + dur) return 0;
+  const fIn = Math.max(0, fadeIn);
+  const fOut = Math.max(0, fadeOut);
+  const scale = fIn + fOut > dur ? dur / (fIn + fOut) : 1;
+  const a = fIn * scale;
+  const b = fOut * scale;
+  const x = t - start;
+  if (a > 0 && x < a) return fn(clamp01(x / a));
+  if (b > 0 && x > dur - b) return fn(clamp01((dur - x) / b));
+  return 1;
+}
+
+/**
+ * Smoothly oscillates between 0 and 1 and back to 0 every `period` seconds (seamless for loops).
+ */
+export function pingPong(t, period, fn = ease.inOutSine) {
+  if (period <= 0) return 0;
+  const p = (((t / period) % 1) + 1) % 1;
+  return fn(p < 0.5 ? p * 2 : (1 - p) * 2);
+}
 
 const cloneValue = (v) => (Array.isArray(v) ? [...v] : v);
 
