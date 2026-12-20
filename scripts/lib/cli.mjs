@@ -12,7 +12,9 @@ const KNOWN_FLAGS = new Set([
 const BOOLEAN_FLAGS = new Set(['doctor', 'help', 'version', 'serve', 'sheet', 'check', 'alpha', 'png', 'verbose', 'no-cache', 'allow-errors', 'qa', 'qa-strict', 'qa-loop', 'gif']);
 
 export function closestFlag(name) {
-  let best = null, bestDist = 4;
+  if (!name) return null;
+  const maxDist = name.length <= 2 ? 1 : Math.min(3, Math.floor(name.length / 2));
+  let best = null, bestDist = maxDist + 1;
   for (const flag of KNOWN_FLAGS) {
     const dp = Array.from({ length: name.length + 1 }, (_, i) => [i]);
     for (let j = 1; j <= flag.length; j++) dp[0][j] = j;

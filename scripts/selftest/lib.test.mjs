@@ -18,6 +18,11 @@ import { openSession } from '../lib/chrome.mjs';
 test('cli: options, switches before the scene, and typos', () => {
   assert.deepEqual(parseArgs(['--check', 'a.html', '--fps=24', '--out', 'v.mp4', '--loudnorm']), { _: ['a.html'], check: true, fps: '24', out: 'v.mp4', loudnorm: true });
   assert.equal(closestFlag('heigth'), 'height');
+  assert.equal(closestFlag('siz'), 'size');
+  assert.equal(closestFlag('audoi'), 'audio');
+  assert.equal(closestFlag('x'), null);
+  assert.equal(closestFlag('foo'), null);
+  assert.equal(closestFlag(''), null);
   assert.equal(closestFlag('something-else'), null);
   assert.throws(() => parseArgs(['--heigth', '2']), /Unknown option --heigth \(did you mean --height\?\)/);
 });
