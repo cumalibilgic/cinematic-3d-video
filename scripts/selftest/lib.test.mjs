@@ -212,3 +212,28 @@ test('package.json has no dependencies, and npx finds the renderer', () => {
   assert.equal(p.private, true);
   assert.ok(fs.existsSync(new URL(`../../${p.bin['cinematic-3d-video']}`, import.meta.url)));
 });
+
+test('cache: round-trips entries and removes corrupt metadata and body', async () => {
+  const { readCacheEntry, writeCacheEntry } = await import('../lib/cache.mjs');
+  const dir = path.join(tmp, 'cache');
+  fs.mkdirSync(dir, { recursive: true });
+  const key = path.join(dir, 'entry');
+  const payload = Buffer.from('hello-cache');
+  writeCacheEntry(key, payload, { url: 'https://example.com/a.js', headers: [{ name: 'content-type', value: 'text/javascript' }] });
+  const entry = readCacheEntry(key);
+  assert.ok(entry);
+  assert.equal(Buffer.from(entry.body, 'base64').toString('utf8'), 'hello-cache');
+  assert.equal(entry.meta.url, 'https://example.com/a.js');
+
+  // Corrupt JSON removes both .json and .bin
+  fs.writeFileSync(key + '.json', '{not json');
+  assert.equal(readCacheEntry(key), null);
+  assert.equal(fs.existsSync(key + '.json'), false);
+  assert.equal(fs.existsSync(key + '.bin'), false);
+
+  // Missing/non-array headers removes both files too
+  writeCacheEntry(key, payload, { url: 'https://example.com/b.js' });
+  assert.equal(readCacheEntry(key), null);
+  assert.equal(fs.existsSync(key + '.json'), false);
+  assert.equal(fs.existsSync(key + '.bin'), false);
+});
