@@ -7,23 +7,32 @@ export function startServer(root, port = 0) {
   const types = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css',
-    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
+    '.txt': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8',
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+    '.gif': 'image/gif', '.avif': 'image/avif', '.ico': 'image/x-icon', '.svg': 'image/svg+xml',
     '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream',
-    '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.wasm': 'application/wasm',
+    '.obj': 'text/plain; charset=utf-8', '.mtl': 'text/plain; charset=utf-8', '.fbx': 'application/octet-stream',
+    '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.wasm': 'application/wasm',
     '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4',
+    '.aac': 'audio/aac', '.flac': 'audio/flac',
     '.mp4': 'video/mp4', '.webm': 'video/webm',
     '.hdr': 'application/octet-stream', '.exr': 'application/octet-stream', '.ktx2': 'application/octet-stream',
   };
+  const statOrNull = (p) => { try { return fs.statSync(p); } catch { return null; } };
   const base = path.resolve(root);
   const server = http.createServer((req, res) => {
     try {
-      const pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      let pathname;
+      try { pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end('bad request'); }
+      if (pathname.includes('\0')) { res.writeHead(400); return res.end('bad request'); }
       const file = path.resolve(path.join(base, pathname));
       if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
       let target = file;
-      if (fs.existsSync(target) && fs.statSync(target).isDirectory()) target = path.join(target, 'index.html');
-      if (!fs.existsSync(target) || fs.statSync(target).isDirectory()) { res.writeHead(404); return res.end('not found'); }
-      const size = fs.statSync(target).size;
+      let st = statOrNull(target);
+      if (st?.isDirectory()) { target = path.join(target, 'index.html'); st = statOrNull(target); }
+      if (!st || st.isDirectory()) { res.writeHead(404); return res.end('not found'); }
+      const size = st.size;
+      const isHead = req.method === 'HEAD';
       const contentType = types[path.extname(target).toLowerCase()] || 'application/octet-stream';
       const range = req.headers.range;
       if (range) {
@@ -32,7 +41,7 @@ export function startServer(root, port = 0) {
           res.writeHead(416, { 'Content-Range': `bytes */${size}` });
           return res.end();
         }
-        let start = m[1] === '' ? Math.max(0, size - Number(m[2])) : Number(m[1]);
+        const start = m[1] === '' ? Math.max(0, size - Number(m[2])) : Number(m[1]);
         const end = m[1] === '' ? size - 1 : (m[2] === '' ? size - 1 : Math.min(size - 1, Number(m[2])));
         if (!Number.isFinite(start) || !Number.isFinite(end) || start > end || start >= size) {
           res.writeHead(416, { 'Content-Range': `bytes */${size}` });
@@ -45,6 +54,7 @@ export function startServer(root, port = 0) {
           'Accept-Ranges': 'bytes',
           'Cache-Control': 'no-store',
         });
+        if (isHead) return res.end();
         return fs.createReadStream(target, { start, end }).pipe(res);
       }
       res.writeHead(200, {
@@ -53,6 +63,7 @@ export function startServer(root, port = 0) {
         'Accept-Ranges': 'bytes',
         'Cache-Control': 'no-store',
       });
+      if (isHead) return res.end();
       fs.createReadStream(target).pipe(res);
     } catch { res.writeHead(500); res.end(); }
   });

@@ -220,6 +220,39 @@ test('install hints name a command for the system, or a download page where ther
   assert.match(installHint('node', { platform: 'linux', has: only('apt-get') }), /https:\/\/nodejs\.org/);
 });
 
+test('server: handles HEAD, bad URIs, null bytes, 404 and extra MIME types', async () => {
+  const { startServer } = await import('../lib/server.mjs');
+  const dir = path.join(tmp, 'srv-test');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), '<h1>hi</h1>');
+  fs.writeFileSync(path.join(dir, 'model.obj'), 'v 0 0 0');
+  fs.writeFileSync(path.join(dir, 'track.flac'), '0123456789');
+  const { server, port } = await startServer(dir);
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    const head = await fetch(`${base}/index.html`, { method: 'HEAD' });
+    assert.equal(head.status, 200);
+    assert.equal(head.headers.get('content-length'), '11');
+    assert.equal(await head.text(), '');
+
+    const obj = await fetch(`${base}/model.obj`);
+    assert.equal(obj.status, 200);
+    assert.equal(obj.headers.get('content-type'), 'text/plain; charset=utf-8');
+
+    const flac = await fetch(`${base}/track.flac`, { method: 'HEAD', headers: { Range: 'bytes=2-5' } });
+    assert.equal(flac.status, 206);
+    assert.equal(flac.headers.get('content-type'), 'audio/flac');
+    assert.equal(flac.headers.get('content-range'), 'bytes 2-5/10');
+    assert.equal(await flac.text(), '');
+
+    assert.equal((await fetch(`${base}/%E0%A4%A`)).status, 400);
+    assert.equal((await fetch(`${base}/index.html%00.js`)).status, 400);
+    assert.equal((await fetch(`${base}/missing.html`)).status, 404);
+  } finally {
+    await new Promise((res) => server.close(res));
+  }
+});
+
 test('package.json has no dependencies, and npx finds the renderer', () => {
   const p = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(p).filter((k) => /dependencies/i.test(k)), []);
