@@ -306,6 +306,12 @@ test('CLI validates numeric and enum options and supports --flag=value', () => {
     [['--size', '321x180'], /even numbers/],
     [['--widht', '1280'], /Unknown option --widht \(did you mean --width\?\)/],
     [['--not-a-flag'], /Unknown option --not-a-flag/],
+    [['--out'], /--out needs a file or folder path/],
+    [['--audio'], /--audio needs an audio file path/],
+    [['--root'], /--root needs a folder path/],
+    [['--preset'], /--preset needs an x264 preset name/],
+    [['--query'], /--query needs a query string/],
+    [['--cache-dir'], /--cache-dir needs a folder path/],
   ];
   for (const [args, pattern] of cases) {
     const r = run([smoke, ...args]);
