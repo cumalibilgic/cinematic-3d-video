@@ -251,3 +251,39 @@ test('cache: round-trips entries and removes corrupt metadata and body', async (
   assert.equal(fs.existsSync(key + '.json'), false);
   assert.equal(fs.existsSync(key + '.bin'), false);
 });
+
+test('qaReport: writes JSON report and tracks allowed warnings as notes', async () => {
+  const { qaReport } = await import('../lib/qa-report.mjs');
+  const file = path.join(tmp, 'report.qa.json');
+  const out = path.join(tmp, 'video.mp4');
+  const picture = {
+    warnings: [
+      { check: 'static', start: 2, end: 4, message: 'nothing moves at 2.00-4.00 s' },
+      { check: 'flicker', start: 5, end: 5, message: '1 frame flickers' },
+    ],
+    notes: [],
+    checks: ['blank', 'static', 'flicker'],
+  };
+  const printed = [];
+  const origLog = console.log;
+  console.log = (s) => printed.push(s);
+  try {
+    const r = qaReport({
+      file, out, kind: 'video', width: 1280, height: 720, fps: 30, duration: 8,
+      picture, textWarnings: [], white: 250, ms: 12,
+      allow: [{ check: 'static', start: 2, end: 4 }],
+    });
+    assert.equal(r.ok, false);
+    assert.equal(r.warnings.length, 1);
+    assert.equal(r.warnings[0].check, 'flicker');
+    assert.equal(r.notes.length, 1);
+    assert.equal(r.notes[0].allowed, true);
+    assert.match(printed[0], /QA {2}1 warning\(s\), 1 allowed/);
+    const onDisk = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(onDisk.ok, false);
+    assert.equal(onDisk.warnings.length, 1);
+    assert.equal(onDisk.notes.length, 1);
+  } finally {
+    console.log = origLog;
+  }
+});
