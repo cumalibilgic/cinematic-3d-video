@@ -26,7 +26,8 @@ export function qaReport({ file, out, kind, width, height, fps, duration, pictur
   const tol = fps ? 1 / fps : 0.005;
   const allowed = (w) => allow.some((a) => a.check === w.check && (a.start === undefined || (w.start >= a.start - tol && w.end <= a.end + tol)));
   const warnings = all.filter((w) => !allowed(w));
-  const notes = [...picture.notes, ...all.filter(allowed).map((w) => ({ ...w, allowed: true, message: `${w.message} (allowed by --qa-allow)` }))]
+  const allowedWarnings = all.filter(allowed);
+  const notes = [...picture.notes, ...allowedWarnings.map((w) => ({ ...w, allowed: true, message: `${w.message} (allowed by --qa-allow)` }))]
     .sort((a, b) => a.start - b.start);
   const report = {
     file: path.resolve(out), kind, width, height, ...(kind === 'video' ? { fps } : {}), ...(Number.isFinite(duration) ? { duration } : {}),
@@ -35,7 +36,8 @@ export function qaReport({ file, out, kind, width, height, fps, duration, pictur
     thresholds: { ...QA, white: +(white / 255).toFixed(3) }, ms,
   };
   fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n');
-  const lines = [`QA  ${warnings.length ? `${warnings.length} warning(s)` : 'no warnings'}  (${file})`];
+  const allowedNote = allowedWarnings.length ? `, ${allowedWarnings.length} allowed` : '';
+  const lines = [`QA  ${warnings.length ? `${warnings.length} warning(s)` : 'no warnings'}${allowedNote}  (${file})`];
   for (const w of warnings) lines.push(`QA  WARN  ${w.check.padEnd(9)} ${w.message}`);
   const clean = picture.checks.filter((c) => !warnings.some((w) => w.check === c));
   if (clean.length) lines.push(`QA  OK    ${clean.join(', ')}`);
