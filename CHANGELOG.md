@@ -4,6 +4,26 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added
+- Three more built-in sounds for `--sfx`: `ping` (a short bright bell), `boom` (a deep impact) and `glitch` (a broken digital
+  stutter). `--list-sounds` prints all of them with their default lengths.
+- More `--size` presets: `story` and `tiktok` (1080x1920, the same as `vertical`) and `ultrawide` (2560x1080).
+- New motion helpers in the starter: `envelope()` fades something in, holds it and fades it out (for titles and glows), and
+  `pingPong()` goes from 0 to 1 and back in a seamless loop. Also the easing curves `inQuart`, `outQuart`, `inOutQuart`,
+  `inBack` and `inOutBack`.
+- With `--qa-allow`, the QA summary line also says how many warnings were allowed.
+
+### Fixed
+- An option given without its value (`--out`, `--audio`, `--root`, `--preset`, `--query`, `--cache-dir`) is an error. It was
+  ignored, and the render went on with the default.
+- An unknown option suggests a known one only when the two are close: `--x` or `--foo` no longer get an unrelated suggestion.
+- A PNG sequence written into a folder whose name holds `%` keeps that folder name.
+- A broken cache entry is removed whole, so it is fetched again instead of failing on every render.
+- When ffmpeg cannot start at all, adding the sound, writing a GIF and `--qa` on a still say why instead of printing an empty error.
+  ffmpeg no longer waits for keyboard input, which could stop a render started from another program.
+- The local server of the renderer answers `HEAD` requests and refuses broken addresses, and it sends the right type for GIF,
+  AVIF, OTF, OBJ, MTL, FLAC, AAC and text files.
+
 ## [0.13.0] - 2026-12-19
 
 A first video now takes one command: `npx github:cumalibilgic/cinematic-3d-video --hello "Ada"` makes five seconds with sound
