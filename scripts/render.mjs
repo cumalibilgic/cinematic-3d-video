@@ -130,7 +130,8 @@ async function main() {
   else if (o._.length > 1) die(`one scene at a time, but also got "${o._[1]}". Name the output with --out, and put a path with spaces in quotes`);
   else if (!fs.existsSync(scene)) die(`scene file not found: ${scene}`);
 
-  const root = path.resolve(o.root && o.root !== true ? o.root : path.dirname(scene ?? '.'));
+  if (o.root === true || (o.root !== undefined && !String(o.root).trim())) die('--root needs a folder path');
+  const root = path.resolve(o.root ?? path.dirname(scene ?? '.'));
   const rel = path.relative(root, path.resolve(scene ?? '.')).split(path.sep).join('/');
   // Folder names may hold characters that mean something in a URL (#, %, ?), so each part is encoded.
   const relUrl = rel.split('/').map(encodeURIComponent).join('/');
@@ -174,7 +175,8 @@ async function main() {
   const check = !!o.check;
   if (check && stills) die('--check cannot be combined with --stills');
   const alpha = !!o.alpha;
-  const out = o.out && o.out !== true ? o.out : (stills ? 'stills' : alpha ? 'out.webm' : 'out.mp4');
+  if (o.out === true || (o.out !== undefined && !String(o.out).trim())) die('--out needs a file or folder path');
+  const out = o.out !== undefined ? o.out : (stills ? 'stills' : alpha ? 'out.webm' : 'out.mp4');
   const ext = path.extname(out).toLowerCase();
   // The file is written in the format its extension names; anything else used to be an MP4 under another name.
   // A PNG sequence: the name holds a frame-number pattern such as %05d (ffmpeg's image2 naming).
@@ -200,7 +202,8 @@ async function main() {
   const workersAuto = o.workers === 'auto';
   const workers = workersAuto ? 1 : parseNumberOpt(o.workers, 1, '--workers', { min: 1, integer: true });
   const timeout = parseNumberOpt(o.timeout, 60, '--timeout', { min: 0, exclusiveMin: true });
-  const preset = o.preset && o.preset !== true ? String(o.preset) : 'veryfast';
+  if (o.preset === true || (o.preset !== undefined && !String(o.preset).trim())) die('--preset needs an x264 preset name (e.g. veryfast, medium, slow)');
+  const preset = o.preset !== undefined ? String(o.preset) : 'veryfast';
   const crf = parseNumberOpt(o.crf, 18, '--crf', { min: 0, max: 51, integer: true });
   const t0 = parseNumberOpt(o.start, 0, '--start', { min: 0 });
   const endOpt = o.end !== undefined ? parseNumberOpt(o.end, 0, '--end', { min: 0 }) : undefined;
@@ -219,7 +222,8 @@ async function main() {
   }
   // CPU compositing from the start with --compositing cpu; with auto, switched on below if screenshots are slow.
   let cpuCompositing = compositing === 'cpu';
-  const musicFile = o.audio && o.audio !== true ? o.audio : null;
+  if (o.audio === true || (o.audio !== undefined && !String(o.audio).trim())) die('--audio needs an audio file path');
+  const musicFile = o.audio !== undefined ? o.audio : null;
   if (musicFile && !fs.existsSync(musicFile)) die(`audio file not found: ${musicFile}`);
   if (o.sfx === true) die('--sfx needs a JSON file of sound cues');
   const sfx = o.sfx !== undefined ? readSoundCues(String(o.sfx)) : null;
@@ -242,6 +246,8 @@ async function main() {
   const posterAt = o.poster === undefined ? undefined : o.poster === true ? null : parseNumberOpt(o.poster, 0, '--poster', { min: 0 });
   const gif = !!o.gif;
   if (gif && alpha) die('--gif cannot keep a transparent background; render without --alpha for a GIF');
+  if (o.query === true) die('--query needs a query string, e.g. --query "a=1&b=2"');
+  if (o['cache-dir'] === true || (o['cache-dir'] !== undefined && !String(o['cache-dir']).trim())) die('--cache-dir needs a folder path');
   const qaStrict = !!o['qa-strict'];
   const qa = !!o.qa || qaStrict;
   if (o['qa-white'] !== undefined && !qa) die('--qa-white needs --qa');
@@ -271,9 +277,9 @@ async function main() {
 
   const { server, port } = await startServer(root);
   const origin = `http://127.0.0.1:${port}`;
-  const url = `${origin}/${relUrl}${o.query && o.query !== true ? '?' + String(o.query).replace(/^\?/, '') : ''}`;
+  const url = `${origin}/${relUrl}${o.query !== undefined && String(o.query).trim() ? '?' + String(o.query).replace(/^\?/, '') : ''}`;
   const cache = o['no-cache'] ? null
-    : { dir: o['cache-dir'] && o['cache-dir'] !== true ? path.resolve(o['cache-dir']) : path.join(os.homedir(), '.cache', 'cinematic-3d-video'), origin };
+    : { dir: o['cache-dir'] !== undefined ? path.resolve(o['cache-dir']) : path.join(os.homedir(), '.cache', 'cinematic-3d-video'), origin };
 
   const sessions = [];
   const children = new Set();
@@ -526,8 +532,8 @@ async function main() {
 
     const faststart = faststartArgs({ ext, alpha });
 
-    // Path of frame i of a sequence (ffmpeg's %05d naming).
-    const frameFile = (i) => out.replace(/%(0?)(\d*)d/, (_, zero, n) => String(i).padStart(Number(n) || 0, zero ? '0' : ' '));
+    // Path of frame i of a sequence (ffmpeg's %05d naming), replacing only in the file name so % in a folder name stays intact.
+    const frameFile = (i) => path.join(path.dirname(out), path.basename(out).replace(/%(0?)(\d*)d/, (_, zero, n) => String(i).padStart(Number(n) || 0, zero ? '0' : ' ')));
     // Input arguments that read the finished output back (the video file, or the numbered PNGs at the render's rate).
     const finished = sequence ? ['-framerate', String(fps), '-start_number', '0', '-i', out] : ['-i', out];
 
@@ -541,7 +547,7 @@ async function main() {
     const progress = () => {
       if (done !== total && (tty ? done % 10 !== 0 : done - lastLogged < step)) return;
       lastLogged = done;
-      const rate = done / ((Date.now() - started) / 1000);
+      const rate = done / Math.max(0.001, (Date.now() - started) / 1000);
       const line = `  frame ${done}/${total}  ${rate.toFixed(1)} fps  eta ${Math.max(0, Math.round((total - done) / rate))}s`;
       process.stderr.write(tty ? `\r${line}   ` : `${line}\n`);
     };
