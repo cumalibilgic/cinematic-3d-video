@@ -60,6 +60,9 @@ test('cli: numbers, sizes and still names', () => {
   assert.throws(() => parseNumberOpt('0', 30, '--fps', { min: 0, exclusiveMin: true }), /greater than 0/);
   assert.throws(() => parseNumberOpt('2.5', 1, '--workers', { integer: true }), /must be an integer/);
   assert.deepEqual(parseSizeOpt('vertical'), [1080, 1920]);
+  assert.deepEqual(parseSizeOpt('story'), [1080, 1920]);
+  assert.deepEqual(parseSizeOpt('tiktok'), [1080, 1920]);
+  assert.deepEqual(parseSizeOpt('ultrawide'), [2560, 1080]);
   assert.deepEqual(parseSizeOpt('640x360'), [640, 360]);
   assert.throws(() => parseSizeOpt('huge'), /--size must be one of/);
   assert.deepEqual([0.5, 12, 0.125].map(stillName), ['000.50', '012.00', '000.125']);
@@ -117,6 +120,9 @@ test('audio: built-in sounds are valid, start and end quietly, and are the same 
   assert.throws(() => read({ sound: 'bang', at: 1 }), /no built-in sound "bang" \(there are: whoosh, /);
   assert.throws(() => read({ sound: 'hit', file: 'hit.wav', at: 1 }), /not both/);
   assert.throws(() => read({ sound: 'drone', at: 0, dur: 0 }), /"dur" must be/);
+  const listed = run(['--list-sounds']);
+  assert.equal(listed.code, 0, listed.out);
+  for (const name of SOUND_NAMES) assert.match(listed.out, new RegExp(`^${name}\\s+\\d+(?:\\.\\d+)? s$`, 'm'), name);
 });
 
 test('audio: the envelope stays in step with a long track', () => {

@@ -13,6 +13,7 @@
  *   node render.mjs --doctor                              check the local toolchain
  *   node render.mjs --help                                this text
  *   node render.mjs --version                             print the version
+ *   node render.mjs --list-sounds                         list the built-in sounds for --sfx and their default lengths
  *   node render.mjs --hello "Ada"                         make a first video with this name in it (hello.mp4, 5 s)
  *   node render.mjs --init my-video                       copy the starter scene into a new folder
  *   node render.mjs scene.html --check                    verify scene contract and WebGL without rendering
@@ -26,7 +27,7 @@
  *   --out video.mp4              .mp4, .m4v or .mov (H.264) or .webm (VP9); frames/f_%05d.png for a PNG sequence (frame
  *                                0 first; transparent with --alpha); with --stills a folder, or name.png for one still
  *   --width 1920 --height 1080   output size in pixels (both must be even)
- *   --size 1080p                 preset (720p, 1080p, 1440p, 4k, vertical, reels, shorts, portrait, square) or WxH
+ *   --size 1080p                 preset (720p, 1080p, 1440p, 4k, vertical, reels, shorts, story, tiktok, portrait, square, ultrawide) or WxH
  *   --fps 30                     frames per second
  *   --duration 8                 seconds; default is window.__duration set by the scene
  *   --start 0 --end 4            render only a time range (seconds)
@@ -40,7 +41,7 @@
  *                                held near -3 dBFS where they overlap:
  *                                [{ "file": "hit.wav", "at": 2.5, "db": -3 }, ...]; files are relative to the JSON.
  *                                Built-in sounds need no file: { "sound": "whoosh", "at": 1 } (also riser, hit, click, pop,
- *                                chime, drone; "dur" sets the length in seconds)
+ *                                ping, boom, glitch, chime, drone; "dur" sets the length in seconds; --list-sounds prints them)
  *   --loudnorm [-14]             normalise the sound to N LUFS (default -14, the level of most video platforms),
  *                                peaks at most -1.5 dBTP
  *   --from-frames frames         instead of a scene: a folder of numbered PNGs (frame_0001.png, ...) or a name such as
@@ -95,6 +96,7 @@ import { startServer } from './lib/server.mjs';
 import { which, findChrome, installHint, runDoctor, sheetFont } from './lib/tools.mjs';
 import { openSession, evaluate, SLOW_CAPTURE, captureSpeed, warmUp, autoWorkers } from './lib/chrome.mjs';
 import { analyseAudio, mixCues, muxSound, readSoundCues } from './lib/audio.mjs';
+import { SOUND_LIST } from './lib/sounds.mjs';
 import { encoderArgs, faststartArgs, writeGif } from './lib/encode.mjs';
 import { checkFrameOptions, findFrames, renderFrames } from './lib/frames.mjs';
 import { missingFonts, fontLines } from './lib/fonts.mjs';
@@ -114,6 +116,10 @@ async function main() {
   if (hello) o = helloOptions(o);
   const scene = o._[0];
   if (o.version) { console.log(VERSION); return; }
+  if (o['list-sounds']) {
+    for (const s of SOUND_LIST) console.log(`${s.name.padEnd(8)} ${s.dur} s`);
+    return;
+  }
   if (o.doctor) {
     if (!runDoctor()) process.exitCode = 1;
     return;
