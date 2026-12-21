@@ -60,7 +60,7 @@ Bunları `node scripts\render.mjs my-video\index.html` komutunun sonuna ekle. Ta
 
 | Seçenek | Ne yapar |
 |---|---|
-| `--size vertical` | `720p`, `1080p` (varsayılan), `1440p`, `4k`, `vertical` / `reels` / `shorts` (1080x1920), `portrait` (1080x1350), `square` ya da `WxH`. `--width` ve `--height` bunu geçersiz kılar |
+| `--size vertical` | `720p`, `1080p` (varsayılan), `1440p`, `4k`, `vertical` / `reels` / `shorts` / `story` / `tiktok` (1080x1920), `portrait` (1080x1350), `square`, `ultrawide` (2560x1080) ya da `WxH`. `--width` ve `--height` bunu geçersiz kılar |
 | `--scale 2` | İki kat büyük render edip küçültür, kenarlar daha pürüzsüz olur |
 | `--blur 8 --shutter 0.5` | Hareket bulanıklığı: kare başına 8 alt kare, yarım kare açık kalan obtüratör |
 
