@@ -5,19 +5,22 @@ import path from 'node:path';
 
 // Everything the page loads from another origin (Three.js on a CDN, fonts, models) is stored on disk the
 // first time and served from there afterwards, so a scene keeps rendering offline and loads faster.
-function readCacheEntry(key) {
-  if (!fs.existsSync(key + '.json') || !fs.existsSync(key + '.bin')) return null;
+export function readCacheEntry(key) {
+  const jsonFile = key + '.json', binFile = key + '.bin';
+  if (!fs.existsSync(jsonFile) || !fs.existsSync(binFile)) return null;
   try {
-    const meta = JSON.parse(fs.readFileSync(key + '.json', 'utf8'));
-    const body = fs.readFileSync(key + '.bin').toString('base64');
+    const meta = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
+    if (!meta || !Array.isArray(meta.headers)) throw new Error('invalid cache metadata');
+    const body = fs.readFileSync(binFile).toString('base64');
     return { meta, body };
   } catch {
-    try { fs.rmSync(key + '.json', { force: true }); } catch { /* ignore */ }
+    try { fs.rmSync(jsonFile, { force: true }); } catch { /* ignore */ }
+    try { fs.rmSync(binFile, { force: true }); } catch { /* ignore */ }
     return null;
   }
 }
 
-function writeCacheEntry(key, body, meta) {
+export function writeCacheEntry(key, body, meta) {
   const stamp = `${process.pid}.${crypto.randomUUID()}`;
   const tmpBin = `${key}.${stamp}.bin.tmp`;
   const tmpJson = `${key}.${stamp}.json.tmp`;
