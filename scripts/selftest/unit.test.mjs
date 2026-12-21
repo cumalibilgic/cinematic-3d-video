@@ -121,6 +121,26 @@ test('motion helpers: stagger, spring, cycle, noise and shake', async () => {
   assert.match(fs.readFileSync(path.join(root, 'templates', 'starter', 'lib', 'stage.js'), 'utf8'), /export \* from '\.\/math\.js'/);
 });
 
+test('motion helpers: envelope and pingPong', async () => {
+  const m = await import(pathToFileURL(path.join(root, 'templates', 'starter', 'lib', 'math.js')));
+  // envelope: fades in, holds at 1, fades out, 0 outside
+  assert.equal(m.envelope(0, 1, 4, 1, 1, m.ease.linear), 0);
+  assert.equal(m.envelope(1, 1, 4, 1, 1, m.ease.linear), 0);
+  assert.equal(m.envelope(1.5, 1, 4, 1, 1, m.ease.linear), 0.5);
+  assert.equal(m.envelope(3, 1, 4, 1, 1, m.ease.linear), 1);
+  assert.equal(m.envelope(4.5, 1, 4, 1, 1, m.ease.linear), 0.5);
+  assert.equal(m.envelope(5, 1, 4, 1, 1, m.ease.linear), 0);
+  // short duration scales fades proportionally instead of jumping
+  assert.ok(Math.abs(m.envelope(1, 0, 2, 5, 5, m.ease.linear) - 1) < 1e-9);
+  assert.equal(m.envelope(1, 0, 0, 0.5, 0.5), 0);
+  // pingPong: 0 -> 1 -> 0 seamlessly every period, handles negative t
+  assert.ok(Math.abs(m.pingPong(0, 4, m.ease.linear)) < 1e-9);
+  assert.ok(Math.abs(m.pingPong(2, 4, m.ease.linear) - 1) < 1e-9);
+  assert.ok(Math.abs(m.pingPong(4, 4, m.ease.linear)) < 1e-9);
+  assert.ok(Math.abs(m.pingPong(-1, 4, m.ease.linear) - 0.5) < 1e-9);
+  assert.equal(m.pingPong(1, 0), 0);
+});
+
 test('SKILL.md points to files that exist, and references/looks.md has its six looks', () => {
   const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
   const paths = [...skill.matchAll(/`((?:references|examples|templates|scripts)\/[\w./-]+)`/g)].map((m) => m[1]);
