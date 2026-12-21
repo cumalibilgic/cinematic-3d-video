@@ -486,7 +486,7 @@ async function main() {
         const cols = n === 1 ? 1 : Math.min(n, tall ? 5 : n > 4 ? 3 : 2);
         const rows = Math.ceil(n / cols);
         const cellW = Math.min(width, Math.floor(1920 / (tall && n > 1 ? Math.max(cols, 4) : cols) / 2) * 2), cellH = Math.round(cellW * height / width / 2) * 2;
-        const args = ['-y', '-hide_banner', '-loglevel', 'error'];
+        const args = ['-y', '-hide_banner', '-loglevel', 'error', '-nostdin'];
         files.forEach((f) => args.push('-i', f));
         // ffmpeg's drawtext finds fonts through fontconfig, which has no config on Windows (it crashes there), so give it
         // a font file. If drawtext still fails (an ffmpeg build without it), the sheet is written without labels.
@@ -616,7 +616,7 @@ async function main() {
       const list = path.join(workDir, 'list.txt');
       fs.writeFileSync(list, parts.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'));
       video = path.join(workDir, `merged${ext}`);
-      const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', ...faststart, video]);
+      const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-nostdin', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', ...faststart, video]);
       if (r.status !== 0) die('could not join the rendered parts: ' + r.stderr);
     }
     if (audioFile) {
