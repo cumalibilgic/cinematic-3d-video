@@ -139,5 +139,5 @@ export function muxSound({ video, final, ext, audioFile, from, seconds, soundSec
   const af = filters.length ? ['-af', filters.join(',')] : [];
   // -t (the video's length), not -shortest: a track shorter than the video must end early, not cut the video.
   const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', video, '-ss', String(from), '-i', audioFile, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...af, ...ac, '-t', String(seconds), ...faststart, final]);
-  if (r.status !== 0) die('could not add the audio track: ' + r.stderr);
+  if (r.error || r.status !== 0) die(`could not add the audio track: ${r.stderr || r.error?.message || `exit code ${r.status}`}`);
 }

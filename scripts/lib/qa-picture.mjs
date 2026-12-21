@@ -107,7 +107,7 @@ export function qaVideoFrames(input, { width, height, white, vp9Alpha }) {
 export function qaStill(file, { width, height, white }) {
   const [w, h] = qaAnalysisSize(width, height);
   const r = spawnSync('ffmpeg', ['-v', 'error', '-nostdin', '-i', file, '-vf', `scale=${w}:${h}:flags=area,format=ya8`, '-f', 'rawvideo', '-pix_fmt', 'ya8', '-'], { maxBuffer: 1 << 26 });
-  if (r.status !== 0 || r.stdout.length < w * h * 2) die(`QA could not read ${file}: ${r.stderr}`);
+  if (r.error || r.status !== 0 || r.stdout.length < w * h * 2) die(`QA could not read ${file}: ${r.stderr || r.error?.message || 'incomplete frame data'}`);
   const f = qaFrame(r.stdout.subarray(0, w * h * 2), white, w);
   delete f.g;
   return f;

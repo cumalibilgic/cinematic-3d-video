@@ -37,6 +37,6 @@ export function writeGif(input, file, { width, height, fps }) {
   const r = spawnSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...input, '-vf',
     `fps=${rate},scale=${size}:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
     '-loop', '0', file]);
-  if (r.status !== 0) die('could not write the GIF: ' + r.stderr);
+  if (r.error || r.status !== 0) die(`could not write the GIF: ${r.stderr || r.error?.message || `exit code ${r.status}`}`);
   console.error(`wrote ${file} (${(fs.statSync(file).size / 2 ** 20).toFixed(1)} MB)`);
 }
