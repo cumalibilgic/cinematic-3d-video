@@ -6,6 +6,7 @@ Bunların hepsini senin yerine Claude yapar. Bu sayfa, elle render almak ya da s
 - [Hızlı başlangıç](#hızlı-başlangıç)
 - [Seçenekler](#seçenekler)
 - [Örnekleri render etme](#örnekleri-render-etme)
+- [Altyazı](#altyazı)
 - [Blender karelerinden video yapma](#blender-karelerinden-video-yapma)
 - [Kendi sayfanı kullanma](#kendi-sayfanı-kullanma)
 - [İnternetsiz kullanım ve yazı tipleri](#i̇nternetsiz-kullanım-ve-yazı-tipleri)
@@ -131,6 +132,20 @@ Bir örneği kendi videona çevirmek için ondan yeni bir klasör başlat; gerek
 ```powershell
 node scripts\render.mjs --init my-video --example pulse
 ```
+
+## Altyazı
+
+Sosyal medyada videoların çoğu sessiz izlenir. Sahnenin yanına bir SRT ya da WebVTT dosyası koy ve videonun içine yazdır:
+
+```js
+import { installCaptions, parseCaptions } from './lib/captions.js';
+const captions = installCaptions(parseCaptions(await (await fetch('./captions.srt')).text()), { words: true });
+// update(t) içinde:
+captions.update(t);
+```
+
+`words: true` söylenen kelimeyi renklendirir. `lib/captions.js` başlangıç sahnesiyle gelir; eski bir sürümle açtığın klasöre bu
+dosyayı `templates/starter/lib/` içinden kopyala.
 
 ## Blender karelerinden video yapma
 

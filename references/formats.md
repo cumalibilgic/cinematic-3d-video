@@ -37,6 +37,17 @@
   that reduces clipping, but AAC encoding can raise sharp peaks again, so use `--loudnorm` for an exact level. Keep
   the cue times next to the moments in the scene they belong to (a cut, an impact, a logo landing), e.g. as constants
   the scene and the JSON both use.
+- **Captions** (most social videos are watched without sound): put an SRT or WebVTT file next to `index.html` and draw it with
+  `lib/captions.js` of the starter:
+  ```js
+  import { installCaptions, parseCaptions } from './lib/captions.js';
+  const captions = installCaptions(parseCaptions(await (await fetch('./captions.srt')).text()), { words: true });
+  // in update(t):
+  captions.update(t);
+  ```
+  `words: true` highlights the word being said (its time is estimated from the length of the words). Without a file, pass
+  `[{ start: 0.5, end: 2.2, text: 'Meet AURORA' }]` instead of `parseCaptions(...)`. `accent`, `size` and `bottom` change the
+  look. They sit inside the safe area of phone apps, and `--qa` checks them like any text. Keep the title out of their place.
 - **Loudness:** `--loudnorm` normalises the finished sound to -14 LUFS with peaks at most -1.5 dBTP (the level most
   video platforms play at; `--loudnorm -16` for another target). Without it the level is whatever the files have,
   and a mix of music and effects can reach 0 dBFS.
