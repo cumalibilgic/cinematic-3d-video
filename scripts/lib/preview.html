@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #16171b; color: #e8e8ea; font: 14px/1.3 system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #stage { flex: 1; position: relative; overflow: hidden; min-height: 0; }
+  #frame { position: absolute; transform-origin: 0 0; background: #000; }
+  #frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #cover { position: absolute; inset: 0; cursor: pointer; } /* keeps clicks and keys out of the scene */
+  #safe { position: absolute; border: 4px dashed #ffd24a; outline: 3px solid #0009; display: none; }
+  .guides #safe { display: block; }
+  #message { position: absolute; left: 16px; right: 16px; top: 16px; padding: 10px 14px; background: #7c1f1f; border-radius: 6px; white-space: pre-wrap; }
+  #message:empty { display: none; }
+  #bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #1f2127; flex-wrap: wrap; }
+  button { font: inherit; color: inherit; background: #30333c; border: 0; border-radius: 5px; padding: 6px 12px; min-width: 38px; cursor: pointer; }
+  button:hover { background: #3d414c; }
+  button[aria-pressed=true] { background: #ffd24a; color: #16171b; }
+  :focus-visible { outline: 2px solid #ffd24a; outline-offset: 2px; }
+  #seek { flex: 1; min-width: 160px; accent-color: #ffd24a; }
+  #time { font-variant-numeric: tabular-nums; min-width: 190px; text-align: right; }
+  #keys { color: #a3a6b0; font-size: 12px; width: 100%; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame"><iframe id="scene" title="Scene"></iframe><div id="safe"></div><div id="cover"></div></div><div id="message" role="alert"></div></div>
+<div id="bar">
+  <button id="play" aria-label="Play or pause">Pause</button>
+  <button id="back" aria-label="One frame back">&#8249;</button>
+  <button id="next" aria-label="One frame forward">&#8250;</button>
+  <input id="seek" type="range" min="0" value="0" step="1" aria-label="Time">
+  <span id="time"></span>
+  <button id="guides" aria-pressed="false">Safe area</button>
+  <div id="keys">Space: play or pause &nbsp; Left, Right: one frame &nbsp; with Shift: one second &nbsp; Home, End &nbsp; G: safe area &nbsp; The scene reloads when you save it. No sound here.</div>
+</div>
+<script>
+const config = /*CONFIG*/null;
+const $ = (id) => document.getElementById(id);
+const { width, height, fps } = config, iframe = $('scene');
+let page = null; // the scene's window once it is ready
+let last = 0; // number of the last frame
+let frame = 0, playing = true, from = null; // from: { clock, frame } where playing began
+let load = 0; // counts page loads, so an old one stops waiting
+
+const layout = () => {
+  const box = $('stage').getBoundingClientRect(), k = Math.min(box.width / width, box.height / height);
+  // The scene keeps the size of the video and is scaled as a picture, so text and layout match the render.
+  Object.assign($('frame').style, { width: `${width}px`, height: `${height}px`, transform: `translate(${(box.width - width * k) / 2}px, ${(box.height - height * k) / 2}px) scale(${k})` });
+};
+// The same safe area as --qa.
+$('safe').style.inset = height > width ? '10% 5% 15%' : '5%';
+
+const show = () => {
+  $('seek').value = frame;
+  $('time').textContent = `${(frame / fps).toFixed(2)} s / ${((last + 1) / fps).toFixed(2)} s (frame ${frame})`;
+  $('play').textContent = playing ? 'Pause' : 'Play';
+};
+const draw = () => {
+  if (!page) return;
+  try { page.seek(frame / fps); $('message').textContent = ''; } catch (e) { playing = false; $('message').textContent = `seek(${(frame / fps).toFixed(2)}) failed: ${e && e.message ? e.message : e}`; }
+  show();
+};
+const go = (to) => { frame = Math.max(0, Math.min(last, Math.round(to))); from = null; draw(); };
+const step = (by) => { playing = false; go(frame + by); };
+const toggle = () => { playing = !playing; from = null; show(); };
+
+const tick = (now) => {
+  requestAnimationFrame(tick);
+  if (!page || !playing) return;
+  from ??= { clock: now, frame };
+  const to = (from.frame + Math.floor(((now - from.clock) / 1000) * fps)) % (last + 1);
+  if (to !== frame) { frame = to; draw(); }
+};
+
+const start = () => {
+  const mine = ++load, began = Date.now();
+  page = null;
+  iframe.onload = () => {
+    const wait = () => {
+      if (mine !== load) return;
+      const w = iframe.contentWindow;
+      if (w.__ready !== true || typeof w.seek !== 'function') {
+        if (Date.now() - began > 4000) $('message').textContent = 'The scene is not ready yet (window.__ready). If this stays, press F12 and look at the console for errors.';
+        return setTimeout(wait, 100);
+      }
+      page = w;
+      last = Math.max(0, Math.round((Number(w.__duration) || 10) * fps) - 1); // without a duration: 10 s to look at
+      $('seek').max = last;
+      go(frame);
+    };
+    wait();
+  };
+  iframe.src = config.sceneUrl;
+};
+
+$('play').onclick = $('cover').onclick = toggle;
+$('back').onclick = () => step(-1);
+$('next').onclick = () => step(1);
+$('seek').oninput = (e) => { playing = false; go(Number(e.target.value)); };
+const guides = () => { const on = document.body.classList.toggle('guides'); $('guides').setAttribute('aria-pressed', on); };
+$('guides').onclick = guides;
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const by = e.shiftKey ? Math.round(fps) : 1;
+  const keys = { ' ': toggle, ArrowLeft: () => step(-by), ArrowRight: () => step(by), Home: () => go(0), End: () => { playing = false; go(last); }, g: guides, G: guides };
+  if (!keys[e.key] || (e.key === ' ' && e.target.tagName === 'BUTTON')) return; // Space presses a focused button
+  e.preventDefault();
+  keys[e.key]();
+});
+addEventListener('resize', layout);
+new EventSource('/__preview/changes').onmessage = start;
+layout();
+start();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

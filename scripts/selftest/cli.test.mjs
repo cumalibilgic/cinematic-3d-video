@@ -7,6 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BT709, EXAMPLES, SIZE, canvasScene, colorTags, evalScript, evals, firstFrameRGBA, hasEncoder, here, meanVolume, ok, probe, qaChecks, qaJson, render, root, run, runEval, smoke, tmp, writeScene } from './helpers.mjs';
+import { evaluate, openSession } from '../lib/chrome.mjs';
+import { findChrome } from '../lib/tools.mjs';
 
 test('toolchain doctor passes and lists ffprobe, encoders and drawtext', () => {
   const out = ok(['--doctor']);
@@ -434,6 +436,57 @@ test('--serve serves media MIME types and HTTP Range requests', async () => {
   } finally {
     srv.kill();
     await new Promise((resolve) => srv.once('exit', resolve));
+  }
+});
+
+test('--serve: the preview plays, pauses, steps and scrubs the scene, and reloads it when it is saved', async () => {
+  const html = (color) => `<!doctype html><body><script>window.color = '${color}'; window.seek = (t) => { window.shown = t; }; window.__duration = 2; window.__ready = true;</script>`;
+  const scene = writeScene('preview', html('red'));
+  const srv = spawn(process.execPath, [render, scene, '--serve', '--port', '0', '--fps', '10', '--size', '640x360', '--query', 'a=1'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const children = new Set();
+  let session = null;
+  try {
+    const base = await new Promise((resolve, reject) => {
+      let out = '';
+      srv.stdout.on('data', (d) => { out += d; const m = /(http:\/\/localhost:\d+)\/__preview/.exec(out); if (m) resolve(m[1].replace('localhost', '127.0.0.1')); });
+      srv.on('exit', (code) => reject(new Error(`--serve ended with ${code}`)));
+    });
+    session = await openSession(findChrome(), { width: 1000, height: 700, scale: 1, children });
+    const get = (js) => evaluate(session.S, js);
+    const until = async (js) => {
+      for (let i = 0; i < 150; i++) { if (await get(js)) return; await new Promise((r) => setTimeout(r, 100)); }
+      assert.fail(`not within 15 s: ${js}`);
+    };
+    const key = (k, shiftKey = false) => get(`void dispatchEvent(new KeyboardEvent('keydown', { key: '${k}', shiftKey: ${shiftKey} }))`);
+    const scene$ = "document.getElementById('scene').contentWindow";
+    await session.S('Page.navigate', { url: `${base}/__preview` });
+    await until(`typeof page !== 'undefined' && page && ${scene$}.shown > 0`); // it plays by itself
+    assert.equal(await get(`${scene$}.innerWidth + 'x' + ${scene$}.innerHeight + ${scene$}.location.search`), '640x360?a=1');
+    await key(' ');
+    const shown = await get(`${scene$}.shown`);
+    await new Promise((r) => setTimeout(r, 400));
+    assert.equal(await get(`${scene$}.shown`), shown, 'Space pauses');
+    await key('Home');
+    await key('ArrowRight');
+    assert.equal(await get(`${scene$}.shown`), 0.1);
+    await key('ArrowRight', true);
+    assert.equal(await get(`${scene$}.shown`), 1.1);
+    await key('End');
+    assert.equal(await get(`${scene$}.shown`), 1.9); // the last frame of the video, not the time after it
+    await get(`void (() => { const s = document.getElementById('seek'); s.value = 5; s.dispatchEvent(new Event('input')); })()`);
+    assert.equal(await get(`${scene$}.shown`), 0.5);
+    // Another file in the folder does not reload the scene; the scene's own file does, and the time stays.
+    fs.writeFileSync(path.join(path.dirname(scene), 'other.html'), 'x');
+    await new Promise((r) => setTimeout(r, 1000));
+    assert.equal(await get('load'), 1);
+    fs.writeFileSync(scene, html('blue') + ' ');
+    await until(`page && ${scene$}.color === 'blue' && ${scene$}.shown === 0.5`);
+    // A scene that fails says so.
+    fs.writeFileSync(scene, html('green').replace('window.shown = t;', "throw new Error('broken here');"));
+    await until("document.getElementById('message').textContent.includes('broken here')");
+  } finally {
+    if (session) await session.close();
+    srv.kill();
   }
 });
 

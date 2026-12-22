@@ -20,7 +20,7 @@
  *   node render.mjs scene.html --out video.mp4 [options]      render a video
  *   node render.mjs scene.html --stills 0,2.5,5 --out stills  render PNG stills for a quick look
  *   node render.mjs --from-frames frames --out video.mp4      a video from PNG frames of another program (Blender)
- *   node render.mjs scene.html --serve [--port 5173]           just serve the folder for live preview
+ *   node render.mjs scene.html --serve [--port 5173]           preview in a browser: play, pause, step, reload on save
  *   node render.mjs scene.html --stills 0,2,4 --sheet --out stills   also write a contact sheet (stills/sheet.png)
  *
  * Options
@@ -93,6 +93,7 @@ import { parseArgs, parseNumberOpt, parseSizeOpt, stillName } from './lib/cli.mj
 import { initProject, nextSteps } from './lib/init.mjs';
 import { helloOptions, helloDone } from './lib/hello.mjs';
 import { startServer } from './lib/server.mjs';
+import { createPreview, PREVIEW_PATH } from './lib/preview.mjs';
 import { which, findChrome, installHint, runDoctor, sheetFont } from './lib/tools.mjs';
 import { openSession, evaluate, SLOW_CAPTURE, captureSpeed, warmUp, autoWorkers } from './lib/chrome.mjs';
 import { analyseAudio, mixCues, muxSound, readSoundCues } from './lib/audio.mjs';
@@ -145,6 +146,13 @@ async function main() {
   // Folder names may hold characters that mean something in a URL (#, %, ?), so each part is encoded.
   const relUrl = rel.split('/').map(encodeURIComponent).join('/');
 
+  const [presetW, presetH] = parseSizeOpt(o.size);
+  const width = parseNumberOpt(o.width, presetW, '--width', { min: 2, integer: true });
+  const height = parseNumberOpt(o.height, presetH, '--height', { min: 2, integer: true });
+  const fps = parseNumberOpt(o.fps, 30, '--fps', { min: 0, exclusiveMin: true });
+  if (o.query === true) die('--query needs a query string, e.g. --query "a=1&b=2"');
+  const query = o.query !== undefined ? String(o.query).trim().replace(/^\?/, '') : '';
+
   if (o.serve) {
     const rawPort = o.port;
     if (rawPort === true || (rawPort !== undefined && String(rawPort).trim() === '')) {
@@ -154,20 +162,16 @@ async function main() {
     if (!Number.isInteger(reqPort) || reqPort < 0 || reqPort > 65535) {
       die(`--port must be an integer between 0 and 65535 (got "${rawPort}")`);
     }
-    const { port } = await startServer(root, reqPort).catch((err) => {
+    const { port } = await startServer(root, reqPort, createPreview({ sceneUrl: `/${relUrl}${query && `?${query}`}`, width, height, fps })).catch((err) => {
       if (err && err.code === 'EADDRINUSE') {
         die(`Port ${reqPort} is already in use. Pass --port <n> (or --port 0 for a random port).`);
       }
       throw err;
     });
-    console.log(`Serving ${root}\nLive preview (real-time loop): http://localhost:${port}/${relUrl}?live\nCtrl+C to stop.`);
+    console.log(`Serving ${root}\nPreview (play, pause, step; reloads when you save): http://localhost:${port}${PREVIEW_PATH}\nOnly the scene, as a real-time loop: http://localhost:${port}/${relUrl}?live${query && `&${query}`}\nCtrl+C to stop.`);
     return;
   }
 
-  const [presetW, presetH] = parseSizeOpt(o.size);
-  const width = parseNumberOpt(o.width, presetW, '--width', { min: 2, integer: true });
-  const height = parseNumberOpt(o.height, presetH, '--height', { min: 2, integer: true });
-  const fps = parseNumberOpt(o.fps, 30, '--fps', { min: 0, exclusiveMin: true });
   const scale = parseNumberOpt(o.scale, 1, '--scale', { min: 0, exclusiveMin: true });
   if (width % 2 || height % 2) die('--width and --height must be even numbers (required by yuv420p/H.264)');
   // Headless Chrome stops answering screenshot requests when the viewport is shorter than about 160 px.
@@ -254,7 +258,6 @@ async function main() {
   const posterAt = o.poster === undefined ? undefined : o.poster === true ? null : parseNumberOpt(o.poster, 0, '--poster', { min: 0 });
   const gif = !!o.gif;
   if (gif && alpha) die('--gif cannot keep a transparent background; render without --alpha for a GIF');
-  if (o.query === true) die('--query needs a query string, e.g. --query "a=1&b=2"');
   if (o['cache-dir'] === true || (o['cache-dir'] !== undefined && !String(o['cache-dir']).trim())) die('--cache-dir needs a folder path');
   const qaStrict = !!o['qa-strict'];
   const qa = !!o.qa || qaStrict;
@@ -285,7 +288,7 @@ async function main() {
 
   const { server, port } = await startServer(root);
   const origin = `http://127.0.0.1:${port}`;
-  const url = `${origin}/${relUrl}${o.query !== undefined && String(o.query).trim() ? '?' + String(o.query).replace(/^\?/, '') : ''}`;
+  const url = `${origin}/${relUrl}${query && `?${query}`}`;
   const cache = o['no-cache'] ? null
     : { dir: o['cache-dir'] !== undefined ? path.resolve(o['cache-dir']) : path.join(os.homedir(), '.cache', 'cinematic-3d-video'), origin };
 

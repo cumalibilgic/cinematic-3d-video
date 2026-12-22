@@ -51,7 +51,7 @@ Add these to `node scripts/render.mjs my-video/index.html`. `--help` lists all o
 
 | Option | What it does |
 |---|---|
-| `--serve` | Live preview in a browser tab. `--port 8080` picks the port, `--port 0` a free one |
+| `--serve` | Opens a preview address for your browser: play, pause, go through the frames, show the safe area. It reloads when you save the scene. It has no sound. Give it the `--size` and `--fps` of the video. `--port 8080` picks the port, `--port 0` a free one |
 | `--check` | Checks the scene (WebGL, page errors, failed loads, missing fonts) without rendering |
 | `--stills 0,2,4,6 --out stills` | Renders only these seconds, as PNG |
 | `--sheet` | With `--stills`: also puts them in one image |
