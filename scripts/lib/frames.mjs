@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { analyseAudio, mixCues, muxSound } from './audio.mjs';
-import { encoderArgs, faststartArgs, writeGif } from './encode.mjs';
+import { encoderArgs, faststartArgs, sharePlan, writeGif, writeShare } from './encode.mjs';
 import { qaPicture, qaVideoFrames } from './qa-picture.mjs';
 import { qaReport } from './qa-report.mjs';
 import { die, placedElsewhere, placeVideo } from './util.mjs';
@@ -75,14 +75,15 @@ export function findFrames(input) {
 }
 
 /** Encodes the frames and writes everything else that was asked for. The options are parsed and checked in render.mjs. */
-export async function renderFrames(src, { out, outBase, ext, fps, alpha, crf, preset, start, end, musicFile, audioStart, audioFade, sfx, loudnorm, posterAt, gif,
+export async function renderFrames(src, { out, outBase, ext, fps, alpha, crf, preset, start, end, musicFile, audioStart, audioFade, sfx, loudnorm, posterAt, gif, shareMB,
   qa, qaFile, qaWhite, qaAllow, qaLoop, qaStrict }) {
   const { width, height } = src, seconds = src.files.length / fps;
   if (width % 2 || height % 2) die(`the frames are ${width}x${height}, but video needs an even width and height; render them at ${width + width % 2}x${height + height % 2}`);
   if (alpha && !src.alpha) die('--alpha: the frames have no transparency. In Blender set scene.render.film_transparent = True and color_mode = "RGBA", then render again');
   const i0 = Math.round(start * fps), i1 = end === undefined ? src.files.length : Math.round(end * fps), total = i1 - i0;
   if (i1 > src.files.length || !(total > 0)) die(`the ${src.files.length} frames last ${+seconds.toFixed(3)} s at ${fps} fps, so ${+start.toFixed(3)} s to ${+(end ?? seconds).toFixed(3)} s is not a part of them`);
-  const t0 = i0 / fps, t1 = i1 / fps;
+  const t0 = i0 / fps, t1 = i1 / fps, share = { maxMB: shareMB, seconds: total / fps, width, height, fps, sound: Boolean(musicFile || sfx) };
+  if (shareMB) sharePlan(share);
 
   const workDir = `${path.resolve(out)}.work`;
   let soundDir = null, ff = null;
@@ -131,6 +132,7 @@ export async function renderFrames(src, { out, outBase, ext, fps, alpha, crf, pr
       console.error(`wrote ${file} (${src.files[i]}, t=${+(i / fps).toFixed(3)}s)`);
     }
     if (gif) writeGif(['-i', saved], `${outBase}.gif`, { width, height, fps });
+    if (shareMB) writeShare(saved, `${outBase}.share.mp4`, share);
     if (qa) {
       const qaStart = Date.now();
       const stats = await qaVideoFrames(['-i', saved], { width, height, white: qaWhite, vp9Alpha: alpha && ext === '.webm' });
