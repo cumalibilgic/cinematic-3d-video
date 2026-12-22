@@ -98,7 +98,7 @@ import { helloOptions, helloDone } from './lib/hello.mjs';
 import { startServer } from './lib/server.mjs';
 import { createPreview, PREVIEW_PATH } from './lib/preview.mjs';
 import { which, findChrome, installHint, runDoctor, sheetFont } from './lib/tools.mjs';
-import { openSession, evaluate, SLOW_CAPTURE, captureSpeed, warmUp, autoWorkers } from './lib/chrome.mjs';
+import { capture, openSession, evaluate, SLOW_CAPTURE, captureSpeed, warmUp, autoWorkers } from './lib/chrome.mjs';
 import { analyseAudio, mixCues, muxSound, readSoundCues } from './lib/audio.mjs';
 import { SOUND_LIST } from './lib/sounds.mjs';
 import { encoderArgs, faststartArgs, sharePlan, writeGif, writeShare } from './lib/encode.mjs';
@@ -456,23 +456,21 @@ async function main() {
         evaluate(S, `(async () => { window.seek(${t}); await Promise.race([new Promise(r => requestAnimationFrame(() => r())), new Promise(r => setTimeout(r, 500))]); ${textAt === null ? '' : `window.__qaSkipCover = ${!cover};`} return ${textAt === null ? 'null' : TEXT_PROBE}; })()`),
         60000, `window.seek(${t}) did not return within 60 s (is the scene stuck in an endless loop?)`);
       if (textAt !== null) textSamples.push({ t: textAt, rects, cover });
-      const shot = await withTimeout(S('Page.captureScreenshot', png ? { format: 'png', optimizeForSpeed: true } : { format: 'jpeg', quality: 92 }),
-        60000, `Chrome did not return a screenshot for t=${t}s within 60 s (is the scene stuck, or the viewport too small?)`);
-      return Buffer.from(shot.data, 'base64');
+      return capture(S, png ? { format: 'png', optimizeForSpeed: true } : { format: 'jpeg', quality: 92 },
+        `Chrome did not return a screenshot for t=${t}s within 60 s (is the scene stuck, or the viewport too small?)`);
     };
 
     // --qa contrast: redraw the moments to check with the text hidden and capture the area behind each text. With
     // --alpha what will be behind the text is not known yet, so it is not checked.
     const checkContrast = async (S) => {
       if (alpha) return { warnings: [], ratios: null };
-      const capture = async (t, { hidePage, showHtml = false }) => {
+      const captureBehind = async (t, { hidePage, showHtml = false }) => {
         await withTimeout(evaluate(S, `(async () => { if (typeof window.__qaHideText === 'function') window.__qaHideText(${hidePage}); window.seek(${t}); ${showHtml ? SHOW_TEXT : HIDE_TEXT}; await Promise.race([new Promise((r) => requestAnimationFrame(() => r())), new Promise((r) => setTimeout(r, 500))]); })()`), 60000, `window.seek(${t}) did not return within 60 s`);
         try {
-          const shot = await withTimeout(S('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true }), 60000, `Chrome did not return a screenshot for t=${t}s`);
-          return Buffer.from(shot.data, 'base64');
+          return await capture(S, { format: 'png', optimizeForSpeed: true }, `Chrome did not return a screenshot for t=${t}s`);
         } finally { await evaluate(S, `${SHOW_TEXT}; if (typeof window.__qaHideText === 'function') window.__qaHideText(false)`); }
       };
-      return qaContrast(textSamples, { width, height, capture });
+      return qaContrast(textSamples, { width, height, capture: captureBehind });
     };
 
     // ---- stills (+ optional contact sheet)
