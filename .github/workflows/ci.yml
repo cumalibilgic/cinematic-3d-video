@@ -55,7 +55,7 @@ jobs:
       - name: Self-test (command line, rendering, helpers)
         run: node scripts/selftest.mjs
         env:
-          SELFTEST_FILES: cli,frames,lib,render,unit
+          SELFTEST_FILES: cli,frames,lib,output,render,unit
           SELFTEST_TIMEOUT: 600
 
   # Nobody on the project has a Mac, so this job is the only check there. Homebrew's plain ffmpeg is used on purpose: it
@@ -77,7 +77,7 @@ jobs:
       - name: Self-test (command line, rendering, helpers)
         run: node scripts/selftest.mjs
         env:
-          SELFTEST_FILES: cli,frames,lib,render,unit
+          SELFTEST_FILES: cli,frames,lib,output,render,unit
           SELFTEST_TIMEOUT: 600
       - name: Self-test (a few QA checks)
         run: node scripts/selftest.mjs --test-name-pattern="--qa-loop finds|same wording|hides"

@@ -88,7 +88,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { once } from 'node:events';
-import { die, withTimeout } from './lib/util.mjs';
+import { die, placedElsewhere, placeVideo, withTimeout } from './lib/util.mjs';
 import { parseArgs, parseNumberOpt, parseSizeOpt, stillName } from './lib/cli.mjs';
 import { initProject, nextSteps } from './lib/init.mjs';
 import { helloOptions, helloDone } from './lib/hello.mjs';
@@ -541,7 +541,7 @@ async function main() {
     // Path of frame i of a sequence (ffmpeg's %05d naming), replacing only in the file name so % in a folder name stays intact.
     const frameFile = (i) => path.join(path.dirname(out), path.basename(out).replace(/%(0?)(\d*)d/, (_, zero, n) => String(i).padStart(Number(n) || 0, zero ? '0' : ' ')));
     // Input arguments that read the finished output back (the video file, or the numbered PNGs at the render's rate).
-    const finished = sequence ? ['-framerate', String(fps), '-start_number', '0', '-i', out] : ['-i', out];
+    let finished = ['-framerate', String(fps), '-start_number', '0', '-i', out];
 
     let done = 0;
     const started = Date.now();
@@ -626,8 +626,9 @@ async function main() {
       muxSound({ video, final, ext, audioFile, from: audioStart + t0, seconds: total / fps, soundSeconds: audio.rms.length / audio.rate - t0, loudnorm, audioFade: sfx && musicFile ? 0 : audioFade, faststart });
       video = final;
     }
-    if (!sequence) fs.renameSync(video, out);
-    console.error(`Done: ${out}${sequence ? ` (${total} files, ${frameFile(0)} to ${frameFile(total - 1)})` : ''}  (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+    const saved = sequence ? out : await placeVideo(video, out);
+    if (!sequence) finished = ['-i', saved];
+    console.error(`Done: ${saved}${sequence ? ` (${total} files, ${frameFile(0)} to ${frameFile(total - 1)})` : ''}  (${((Date.now() - started) / 1000).toFixed(1)} s)`);
     // Frames of an earlier, longer render with the same name are not deleted, but they would be imported with these.
     if (sequence && fs.existsSync(frameFile(total))) console.error(`Warning: ${frameFile(total)} and maybe more are left from an earlier render; delete them before importing the sequence.`);
     if (posterAt !== undefined) {
@@ -652,8 +653,9 @@ async function main() {
       const contrast = await checkContrast(probe.S);
       const textWarnings = [...qaText(textSamples, { width, height, stills: false, fps }), ...contrast.warnings];
       if (contrast.ratios) picture.metrics = { ...picture.metrics, textContrast: contrast.ratios };
-      qaResult = qaReport({ file: qaFile, out, kind: 'video', width, height, fps, duration: t1 - t0, picture, textWarnings, white: qaWhite, ms: Date.now() - qaStart, allow: qaAllow });
+      qaResult = qaReport({ file: qaFile, out: saved, kind: 'video', width, height, fps, duration: t1 - t0, picture, textWarnings, white: qaWhite, ms: Date.now() - qaStart, allow: qaAllow });
     }
+    if (saved !== out) die(placedElsewhere(out, saved));
     failOnPageErrors(pool);
     if (qaStrict && !qaResult.ok) die(`--qa-strict: QA reported ${qaResult.warnings.length} warning(s)`);
     if (hello) console.log(helloDone(out));
