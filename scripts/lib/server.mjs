@@ -3,7 +3,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export function startServer(root, port = 0) {
+/** `preview` (from preview.mjs) answers its own addresses first and is told which files are served. */
+export function startServer(root, port = 0, preview = null) {
   const types = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css',
@@ -25,12 +26,14 @@ export function startServer(root, port = 0) {
       let pathname;
       try { pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end('bad request'); }
       if (pathname.includes('\0')) { res.writeHead(400); return res.end('bad request'); }
+      if (preview?.handle(req, res, pathname)) return;
       const file = path.resolve(path.join(base, pathname));
       if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
       let target = file;
       let st = statOrNull(target);
       if (st?.isDirectory()) { target = path.join(target, 'index.html'); st = statOrNull(target); }
       if (!st || st.isDirectory()) { res.writeHead(404); return res.end('not found'); }
+      preview?.served(target);
       const size = st.size;
       const isHead = req.method === 'HEAD';
       const contentType = types[path.extname(target).toLowerCase()] || 'application/octet-stream';

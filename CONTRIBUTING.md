@@ -38,6 +38,7 @@ line with the folder of your install.
 | `init.mjs` | `--init`: copies the starter into a new folder |
 | `hello.mjs` | `--hello`: renders `templates/hello` with the user's name |
 | `server.mjs` | Static server for the scene folder |
+| `preview.mjs`, `preview.html` | `--serve`: the player in the browser |
 | `tools.mjs` | Finds Chrome, ffmpeg and Blender; `--doctor` |
 | `chrome.mjs` | Starts and stops Chrome, DevTools client, page sessions, `--workers auto` |
 | `cache.mjs` | Disk cache for remote files |

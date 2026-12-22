@@ -51,7 +51,7 @@ Bunları `node scripts\render.mjs my-video\index.html` komutunun sonuna ekle. Ta
 
 | Seçenek | Ne yapar |
 |---|---|
-| `--serve` | Tarayıcıda canlı önizleme açar. `--port 8080` portu seçer, `--port 0` boş bir port bulur |
+| `--serve` | Tarayıcı için bir önizleme adresi verir: oynat, durdur, kare kare ilerle, güvenli alanı göster. Sahneyi kaydedince kendiliğinden yenilenir. Ses yoktur. Videonun `--size` ve `--fps` değerlerini buna da yaz. `--port 8080` portu seçer, `--port 0` boş bir port bulur |
 | `--check` | Render etmeden sahneyi denetler: WebGL, sayfa hataları, yüklenemeyen dosyalar, eksik yazı tipleri |
 | `--stills 0,2,4,6 --out stills` | Yalnızca bu saniyeleri PNG olarak verir |
 | `--sheet` | `--stills` ile: kareleri tek resimde de toplar |

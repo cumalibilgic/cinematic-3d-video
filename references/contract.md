@@ -13,7 +13,7 @@ dependency-free WebGL example).
 | `window.__qaText()` | no | Only read by `--qa`: returns `[{ text, x0, y0, x1, y1 }]` in CSS pixels for text the page draws itself (3D or canvas text), checked like HTML text. Optional per box: `id` (tells boxes with the same text apart, the same in every frame; otherwise their order counts), `covered` (share 0..1 hidden by objects in front), `coveredBy` (their name), `panel: true` (check only that), `color` (any CSS colour; otherwise measured from the frame), `size` (font size in px; otherwise the box height). The starter's `trackText(mesh, label, camera)` defines it. |
 | `window.__qaHideText(hidden)` | no | Only read by `--qa`, for the contrast check of the text `__qaText()` reports: while `true`, frames drawn by `seek(t)` leave that text out. Without it, that text is not checked for contrast. `trackText` defines it. |
 | `--query "a&b=1"` | option | Appended to the page URL, so a page can switch behaviour (for example `alpha`) via `location.search`. |
-| `?live` in the URL | convention | Play as a real-time loop in a normal browser tab (`render.mjs scene.html --serve` prints the link). |
+| `?live` in the URL | convention | Play as a real-time loop in a normal browser tab (`render.mjs scene.html --serve` prints the link, and one to a preview with pause, frame steps and reload on save, which needs only `seek`, `__duration` and `__ready`). |
 
 ## What the renderer does
 
