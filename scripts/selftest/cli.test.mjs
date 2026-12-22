@@ -201,6 +201,16 @@ test('--start past the scene end, --end before --start and --end with --duration
   assert.equal(probe(f).video.nb_read_frames, '15');
 });
 
+test('--stills after the end of the scene and --poster outside the video are pointed out', () => {
+  const late = run([smoke, '--stills', '0,2,9', '--out', path.join(tmp, 'late'), ...SIZE]);
+  assert.equal(late.code, 0, late.out);
+  assert.match(late.out, /Note: --stills 9: after the end of the scene \(2s\)/);
+  const poster = run([smoke, '--out', path.join(tmp, 'late.mp4'), '--start', '0.5', '--end', '0.7', '--poster', '0.1', ...SIZE]);
+  assert.equal(poster.code, 0, poster.out);
+  assert.match(poster.out, /Note: --poster 0\.1: outside the rendered part \(0\.5s to 0\.7s\)/);
+  assert.doesNotMatch(run([smoke, '--out', path.join(tmp, 'late2.mp4'), '--duration', '0.2', '--poster', ...SIZE]).out, /Note: --/);
+});
+
 test('stills whose times round to the same two decimals get different files', () => {
   const d = path.join(tmp, 'stills-close');
   ok([smoke, '--stills', '0.001,0.004,0.5', '--out', d, ...SIZE]);
