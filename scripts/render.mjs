@@ -16,6 +16,7 @@
  *   node render.mjs --list-sounds                         list the built-in sounds for --sfx and their default lengths
  *   node render.mjs --hello "Ada"                         make a first video with this name in it (hello.mp4, 5 s)
  *   node render.mjs --init my-video                       copy the starter scene into a new folder
+ *   node render.mjs --init my-video --example pulse       start from one of the examples instead (see examples/)
  *   node render.mjs scene.html --check                    verify scene contract and WebGL without rendering
  *   node render.mjs scene.html --out video.mp4 [options]      render a video
  *   node render.mjs scene.html --stills 0,2.5,5 --out stills  render PNG stills for a quick look
@@ -90,7 +91,7 @@ import os from 'node:os';
 import { once } from 'node:events';
 import { die, placedElsewhere, placeVideo, withTimeout } from './lib/util.mjs';
 import { parseArgs, parseNumberOpt, parseSizeOpt, stillName } from './lib/cli.mjs';
-import { initProject, nextSteps } from './lib/init.mjs';
+import { exampleHints, initProject, nextSteps } from './lib/init.mjs';
 import { helloOptions, helloDone } from './lib/hello.mjs';
 import { startServer } from './lib/server.mjs';
 import { createPreview, PREVIEW_PATH } from './lib/preview.mjs';
@@ -127,9 +128,11 @@ async function main() {
   }
   if (o.init !== undefined && !o.help) {
     if (scene) die(`--init makes a new folder and takes no scene (got "${scene}"); put a folder name with spaces in quotes`);
-    console.log(nextSteps(initProject(o.init)));
+    const made = initProject(o.init, o.example);
+    console.log(nextSteps(made, undefined, o.example === undefined ? {} : exampleHints(o.example)));
     return;
   }
+  if (o.example !== undefined && !o.help) die('--example goes with --init: --init my-video --example pulse');
   const fromFrames = o['from-frames'] !== undefined;
   if (!o.help && !scene && !fromFrames) die('no scene file given. Usage: node render.mjs <scene.html> [options] (--help lists all options)');
   if (o.help) { console.log(fs.readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*\*([\s\S]*?)\*\//)[1].replace(/^ \* ?/gm, '')); return; }

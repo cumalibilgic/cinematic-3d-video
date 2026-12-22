@@ -7,7 +7,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "bin": { "cinematic-3d-video": "scripts/render.mjs" },
-  "files": ["scripts", "!scripts/selftest", "!scripts/selftest.mjs", "templates", "!templates/blender/preview.gif", "references", "SKILL.md"],
+  "files": ["scripts", "!scripts/selftest", "!scripts/selftest.mjs", "examples/*/index.html", "templates", "!templates/blender/preview.gif", "references", "SKILL.md"],
   "scripts": {
     "doctor": "node scripts/render.mjs --doctor",
     "test": "node scripts/selftest.mjs"

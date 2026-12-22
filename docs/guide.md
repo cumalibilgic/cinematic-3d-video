@@ -125,8 +125,11 @@ node scripts/render.mjs examples/vertical-social/index.html --root . --size vert
 | [`vertical-social`](../examples/vertical-social) | A 1080x1920 product ad ending on a call-to-action card |
 | [`audio-reactive`](../examples/audio-reactive) | A stage that pulses with `--audio`, and still moves without it |
 
-To use one outside this repository, copy `templates/starter/`, replace its `index.html` with the example's, and change
-every `../../templates/starter/` in it to `./`.
+To make one your own, start a new folder from it, with everything it needs inside:
+
+```bash
+node scripts/render.mjs --init my-video --example pulse
+```
 
 ## Make a video from Blender frames
 
