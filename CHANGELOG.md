@@ -4,6 +4,13 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-22
+
+`--serve` is now a real preview: pause, step through the frames, and see your change when you save. A new video can start from one of
+the examples, captions can be drawn into the video, and `--share` adds a copy small enough for a chat or mail. On Windows a finished
+video is no longer lost when the old one is still open in a player. Existing scenes need no change; a command that gives an option
+without its value now stops instead of ignoring it.
+
 ### Added
 - Three more built-in sounds for `--sfx`: `ping` (a short bright bell), `boom` (a deep impact) and `glitch` (a broken digital
   stutter). `--list-sounds` prints all of them with their default lengths.
