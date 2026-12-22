@@ -6,6 +6,7 @@ Bunların hepsini senin yerine Claude yapar. Bu sayfa, elle render almak ya da s
 - [Hızlı başlangıç](#hızlı-başlangıç)
 - [Seçenekler](#seçenekler)
 - [Örnekleri render etme](#örnekleri-render-etme)
+- [Altyazı](#altyazı)
 - [Blender karelerinden video yapma](#blender-karelerinden-video-yapma)
 - [Kendi sayfanı kullanma](#kendi-sayfanı-kullanma)
 - [İnternetsiz kullanım ve yazı tipleri](#i̇nternetsiz-kullanım-ve-yazı-tipleri)
@@ -127,6 +128,20 @@ node scripts\render.mjs examples\vertical-social\index.html --root . --size vert
 
 Bir örneği repo dışında kullanmak için `templates/starter/` klasörünü kopyala, içindeki `index.html` yerine örneğinkini
 koy ve dosyadaki her `../../templates/starter/` ifadesini `./` yap.
+
+## Altyazı
+
+Sosyal medyada videoların çoğu sessiz izlenir. Sahnenin yanına bir SRT ya da WebVTT dosyası koy ve videonun içine yazdır:
+
+```js
+import { installCaptions, parseCaptions } from './lib/captions.js';
+const captions = installCaptions(parseCaptions(await (await fetch('./captions.srt')).text()), { words: true });
+// update(t) içinde:
+captions.update(t);
+```
+
+`words: true` söylenen kelimeyi renklendirir. `lib/captions.js` başlangıç sahnesiyle gelir; eski bir sürümle açtığın klasöre bu
+dosyayı `templates/starter/lib/` içinden kopyala.
 
 ## Blender karelerinden video yapma
 

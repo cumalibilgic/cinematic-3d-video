@@ -398,6 +398,26 @@ test('loadPicture() keeps a light screenshot readable and in its colours, and an
   assert.match(bad.out, /loadPicture: could not load \.\/missing\.png/);
 });
 
+test('installCaptions() draws captions that pass --qa over a bright picture, in both formats', () => {
+  const d = path.join(tmp, 'captions');
+  fs.cpSync(path.join(root, 'templates', 'starter'), d, { recursive: true });
+  fs.writeFileSync(path.join(d, 'captions.srt'), '1\n00:00:00,000 --> 00:00:01,000\nCaptions stay readable on any picture\n\n2\n00:00:01,500 --> 00:00:02,500\nTwo lines\nare <b>fine</b> too\n');
+  fs.writeFileSync(path.join(d, 'index.html'), `<!doctype html><meta charset=utf-8><link rel="stylesheet" href="./fonts/fonts.css">
+<body style="margin:0;height:100vh;overflow:hidden;background:repeating-linear-gradient(45deg,#fff 0 40px,#ffe08a 40px 80px)"><script type="module">
+import { installCaptions, parseCaptions } from './lib/captions.js';
+const captions = installCaptions(parseCaptions(await (await fetch('./captions.srt')).text()), { words: true });
+await Promise.all([...document.fonts].map((f) => f.load()));
+window.seek = (t) => captions.update(t); window.seek(0); window.__ready = true;</script>`);
+  for (const size of [['--width', '640', '--height', '360'], ['--width', '360', '--height', '640']]) {
+    const out = path.join(d, size[1]);
+    ok([path.join(d, 'index.html'), '--stills', '0.5,1.2,2', '--out', out, '--qa', ...size]);
+    const report = qaJson(`${out}.qa.json`);
+    assert.deepEqual(report.warnings.filter((w) => w.check !== 'blown-out' && w.check !== 'blank'), [], JSON.stringify(report.warnings));
+    const files = ['000.50', '001.20', '002.00'].map((t) => fs.readFileSync(path.join(out, `frame_${t}s.png`)));
+    assert.ok(!files[0].equals(files[1]) && !files[1].equals(files[2]) && !files[0].equals(files[2]), 'a caption, none, and another one');
+  }
+});
+
 test('--qa contrast measures text when it is fully shown, not while it fades in or out', () => {
   // Black text on white fades in over 1 s and out over the last 1 s: half shown, it is grey on white (low contrast).
   const scene = canvasScene('contrast-fade', 4, `bg(t); document.getElementById('t').style.opacity = Math.min(1, t, 4 - t);`,

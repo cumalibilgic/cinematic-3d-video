@@ -6,6 +6,7 @@ Claude runs all of this for you. This page is for rendering by hand, or for chan
 - [Quick start](#quick-start)
 - [Options](#options)
 - [Render the examples](#render-the-examples)
+- [Captions](#captions)
 - [Make a video from Blender frames](#make-a-video-from-blender-frames)
 - [Use your own page](#use-your-own-page)
 - [Offline use and fonts](#offline-use-and-fonts)
@@ -127,6 +128,20 @@ node scripts/render.mjs examples/vertical-social/index.html --root . --size vert
 
 To use one outside this repository, copy `templates/starter/`, replace its `index.html` with the example's, and change
 every `../../templates/starter/` in it to `./`.
+
+## Captions
+
+Most social videos are watched without sound. Put an SRT or WebVTT file next to the scene and draw it into the video:
+
+```js
+import { installCaptions, parseCaptions } from './lib/captions.js';
+const captions = installCaptions(parseCaptions(await (await fetch('./captions.srt')).text()), { words: true });
+// in update(t):
+captions.update(t);
+```
+
+`words: true` highlights the word being said. The starter brings `lib/captions.js`; in a folder made with an older version, copy the
+file from `templates/starter/lib/`.
 
 ## Make a video from Blender frames
 

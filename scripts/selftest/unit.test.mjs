@@ -141,6 +141,24 @@ test('motion helpers: envelope and pingPong', async () => {
   assert.equal(m.pingPong(1, 0), 0);
 });
 
+test('captions: SRT and WebVTT are read, and the caption and word at a time', async () => {
+  const { captionAt, parseCaptions } = await import(pathToFileURL(path.join(root, 'templates', 'starter', 'lib', 'captions.js')));
+  const srt = '\uFEFF1\r\n00:00:01,000 --> 00:00:03,000\r\n<i>Hello</i> there\r\nsecond line\r\n\r\n2\r\n00:01:02,500 --> 00:01:04,000\r\n1 < 2 > 0 \u011f\u00fc\u015f\r\n\r\n3\r\n';
+  assert.deepEqual(parseCaptions(srt), [{ start: 1, end: 3, text: 'Hello there\nsecond line' }, { start: 62.5, end: 64, text: '1 < 2 > 0 \u011f\u00fc\u015f' }]);
+  assert.deepEqual(parseCaptions('WEBVTT\n\nNOTE made by hand\n\nintro\n00:05.000 --> 00:06.500 align:start\nB\n\n00:01.000 --> 00:02.000\n<c.loud>A</c>'),
+    [{ start: 1, end: 2, text: 'A' }, { start: 5, end: 6.5, text: 'B' }]);
+  assert.throws(() => parseCaptions('1\n00:00:03,000 --> 00:00:01,000\nX'), /cannot use the times in: 00:00:03,000/);
+  assert.throws(() => parseCaptions('1\n00:00:03,000 -> 00:00:04,000\nX'), /no time line/);
+
+  const cues = [{ start: 1, end: 3, text: 'one sesquipedalian\nword' }, { start: 2.8, end: 4, text: 'next' }];
+  assert.equal(captionAt(cues, 0.99), null);
+  assert.equal(captionAt(cues, 1).active, 0);
+  assert.equal(captionAt(cues, 1.8).active, 1); // the long word lasts the longest
+  assert.equal(captionAt(cues, 2.7).active, 2);
+  assert.equal(captionAt(cues, 2.8).index, 1); // the later one of two that overlap
+  assert.equal(captionAt(cues, 4), null);
+});
+
 test('SKILL.md points to files that exist, and references/looks.md has its six looks', () => {
   const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
   const paths = [...skill.matchAll(/`((?:references|examples|templates|scripts)\/[\w./-]+)`/g)].map((m) => m[1]);
