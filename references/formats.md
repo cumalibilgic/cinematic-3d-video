@@ -24,7 +24,10 @@
   | `whoosh` | 0.8 s, loudest in the middle | a cut, a fast camera move, a title sliding in |
   | `riser` | 2 s, loudest at the end | the build-up before a reveal: `at` = reveal time - 2 |
   | `hit` | 1.4 s | a logo landing, the reveal itself |
+  | `boom` | 2.2 s, deeper and longer than `hit` | a heavy impact, a cut to black, the last title |
+  | `glitch` | 0.28 s | a digital stutter: an error, a hard cut, distorted text |
   | `click`, `pop` | 0.06 s, 0.16 s | UI: a button, a card or badge that appears |
+  | `ping` | 0.45 s | a notification, a tick, a counter that arrives |
   | `chime` | 2.4 s | a success moment, the end card |
   | `drone` | 10 s, set `dur` | a quiet bed under the whole video: `{ "sound": "drone", "at": 0, "dur": 12, "db": -6 }` |
 
