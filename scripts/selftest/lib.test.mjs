@@ -253,6 +253,47 @@ test('server: handles HEAD, bad URIs, null bytes, 404 and extra MIME types', asy
   }
 });
 
+test('server: a drive root as the folder, and a file that cannot be read, do not break it', async () => {
+  const { startServer } = await import('../lib/server.mjs');
+  const dir = path.join(tmp, 'server-unreadable');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'hello');
+  const drive = path.parse(dir).root;
+  const top = await startServer(drive);
+  try {
+    const res = await fetch(`http://127.0.0.1:${top.port}/${path.relative(drive, dir).split(path.sep).map(encodeURIComponent).join('/')}/a.txt`);
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), 'hello');
+  } finally { top.server.close(); }
+
+  // A stand-in for a locked file: opening it fails after its size was read.
+  const { server, port } = await startServer(dir);
+  const open = fs.createReadStream, log = console.error, printed = [];
+  fs.createReadStream = (file, o) => open(`${file}.gone`, o);
+  console.error = (line) => printed.push(line);
+  try {
+    await assert.rejects(fetch(`http://127.0.0.1:${port}/a.txt`).then((r) => r.text()));
+    assert.match(printed[0], /could not read .*a\.txt.*ENOENT/);
+  } finally { fs.createReadStream = open; console.error = log; }
+  try {
+    assert.equal(await (await fetch(`http://127.0.0.1:${port}/a.txt`)).text(), 'hello');
+  } finally { server.close(); }
+});
+
+test('the scene must be inside --root: other drives are refused, a folder named "..x" is not', () => {
+  const dir = path.join(tmp, '..x');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 's.html'), '<script>window.seek = () => {}; window.__duration = 1; window.__ready = true;</script>');
+  const bad = [path.join(tmp, 'elsewhere'), ...(process.platform === 'win32' ? ['Q:\\scenes'] : [])];
+  for (const root of bad) {
+    const r = run([path.join(dir, 's.html'), '--root', root, '--check']);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /the scene must live inside --root \(/);
+  }
+  const good = run([path.join(dir, 's.html'), '--root', tmp, '--check']);
+  assert.equal(good.code, 0, good.out);
+});
+
 test('package.json has no dependencies, and npx finds the renderer', () => {
   const p = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(p).filter((k) => /dependencies/i.test(k)), []);
