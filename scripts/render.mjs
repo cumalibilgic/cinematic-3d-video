@@ -50,6 +50,8 @@
  *                                options, --qa (picture checks), --poster, --gif, --alpha, --start, --end and --crf
  *   --poster 3.5                 also write <name>.poster.png, the frame at 3.5 s at full quality (no value: the middle)
  *   --gif                        also write <name>.gif, a looping preview (15 fps, long side 640 px, own palette)
+ *   --share [10]                 also write <name>.share.mp4, a copy of at most N MB (default 10) for chats and mail;
+ *                                the picture gets smaller when the length needs it
  *   --png                        capture PNG instead of JPEG q92 (slower, lossless capture)
  *   --gl auto|gpu|software       WebGL backend. auto = GPU, falls back to software if there is no WebGL
  *   --compositing auto|gpu|cpu   where Chrome composites the page (WebGL stays on the GPU). auto = GPU, but when the
@@ -99,7 +101,7 @@ import { which, findChrome, installHint, runDoctor, sheetFont } from './lib/tool
 import { openSession, evaluate, SLOW_CAPTURE, captureSpeed, warmUp, autoWorkers } from './lib/chrome.mjs';
 import { analyseAudio, mixCues, muxSound, readSoundCues } from './lib/audio.mjs';
 import { SOUND_LIST } from './lib/sounds.mjs';
-import { encoderArgs, faststartArgs, writeGif } from './lib/encode.mjs';
+import { encoderArgs, faststartArgs, sharePlan, writeGif, writeShare } from './lib/encode.mjs';
 import { checkFrameOptions, findFrames, renderFrames } from './lib/frames.mjs';
 import { missingFonts, fontLines } from './lib/fonts.mjs';
 import { qaVideoFrames, qaStill, qaPicture } from './lib/qa-picture.mjs';
@@ -260,6 +262,9 @@ async function main() {
   if ((o.poster !== undefined || o.gif) && (stills || check)) die('--poster and --gif work with a video render (use --stills for single frames)');
   const posterAt = o.poster === undefined ? undefined : o.poster === true ? null : parseNumberOpt(o.poster, 0, '--poster', { min: 0 });
   const gif = !!o.gif;
+  const shareMB = o.share === undefined ? null : o.share === true ? 10 : parseNumberOpt(o.share, 10, '--share', { min: 0, exclusiveMin: true });
+  if (shareMB && (stills || check || sequence)) die('--share works with a video render');
+  if (shareMB && alpha) die('--share writes an MP4, which has no transparency; render without --alpha for a copy to share');
   if (gif && alpha) die('--gif cannot keep a transparent background; render without --alpha for a GIF');
   if (o['cache-dir'] === true || (o['cache-dir'] !== undefined && !String(o['cache-dir']).trim())) die('--cache-dir needs a folder path');
   const qaStrict = !!o['qa-strict'];
@@ -279,7 +284,7 @@ async function main() {
     if (!which('ffmpeg')) die(`ffmpeg not found on PATH. ${installHint('ffmpeg')}`);
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     await renderFrames(findFrames(o['from-frames']), { out, outBase, ext, fps, alpha, crf, preset, start: t0, end: endOpt ?? (durationOpt !== undefined ? t0 + durationOpt : undefined),
-      musicFile, audioStart, audioFade, sfx, loudnorm, posterAt, gif, qa, qaFile, qaWhite, qaAllow, qaLoop, qaStrict });
+      musicFile, audioStart, audioFade, sfx, loudnorm, posterAt, gif, shareMB, qa, qaFile, qaWhite, qaAllow, qaLoop, qaStrict });
     return;
   }
 
@@ -533,6 +538,7 @@ async function main() {
 
     // ---- video
     const total = Math.max(1, Math.round((t1 - t0) * fps));
+    if (shareMB) sharePlan({ maxMB: shareMB, seconds: total / fps, width, height, fps, sound: hasSound }); // an impossible size stops here, not after the render
     let nWorkers = workers;
     if (workersAuto) {
       const a = autoWorkers({ captures: total * blur, width, height, scale });
@@ -657,6 +663,7 @@ async function main() {
       console.error(`wrote ${file} (t=${+t.toFixed(3)}s)`);
     }
     if (gif) writeGif(finished, `${outBase}.gif`, { width, height, fps });
+    if (shareMB) writeShare(saved, `${outBase}.share.mp4`, { maxMB: shareMB, seconds: total / fps, width, height, fps, sound: hasSound });
     let qaResult = null;
     if (qa) {
       const qaStart = Date.now();

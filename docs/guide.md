@@ -83,6 +83,7 @@ Add these to `node scripts/render.mjs my-video/index.html`. `--help` lists all o
 | `--out frames/frame_%05d.png` | Numbered PNG frames for After Effects, Premiere or DaVinci |
 | `--poster 4` | Also writes the frame at 4 s as `video.poster.png`, for a cover image |
 | `--gif` | Also writes `video.gif`, a small looping preview |
+| `--share 10` | Also writes `video.share.mp4`, a copy of at most 10 MB for chats and mail. A long video gets a smaller picture |
 
 [`references/formats.md`](../references/formats.md) has more on sound, transparency and other formats.
 

@@ -6,7 +6,7 @@ const KNOWN_FLAGS = new Set([
   'stills', 'sheet', 'check', 'alpha', 'out', 'png', 'blur', 'shutter', 'workers',
   'timeout', 'crf', 'preset', 'start', 'end', 'duration', 'gl', 'audio', 'query',
   'no-cache', 'cache-dir', 'verbose', 'allow-errors', 'qa', 'qa-strict', 'qa-white', 'qa-allow', 'qa-loop',
-  'audio-fade', 'audio-start', 'poster', 'gif', 'compositing', 'sfx', 'loudnorm',
+  'audio-fade', 'audio-start', 'poster', 'gif', 'share', 'compositing', 'sfx', 'loudnorm',
 ]);
 // Switches that never take a value: `--check scene.html` must not read the scene path as the value of --check.
 const BOOLEAN_FLAGS = new Set(['doctor', 'help', 'version', 'list-sounds', 'serve', 'sheet', 'check', 'alpha', 'png', 'verbose', 'no-cache', 'allow-errors', 'qa', 'qa-strict', 'qa-loop', 'gif']);

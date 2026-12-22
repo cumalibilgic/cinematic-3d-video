@@ -62,4 +62,6 @@
   ffmpeg -i video.mp4 -vf "fps=15,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" -loop 0 clip.gif
   ```
   Lower `fps` and the width for smaller files; `-loop 0` loops forever. Keep GIFs short (a few seconds).
+- **A copy under a size limit** (Discord, WhatsApp, mail): `--share 10` on the render also writes `video.share.mp4` of at most
+  10 MB, encoded in two passes; a long video gets a smaller picture instead of blocks. The full video stays as it is.
 - **Changing one scene** means re-rendering that scene's file (and the next one only if a crossfade lives in it).

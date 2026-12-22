@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { sharePlan, writeShare } from '../lib/encode.mjs';
 import { placeVideo } from '../lib/util.mjs';
 import { probe, qaJson, run, SIZE, smoke, tmp } from './helpers.mjs';
 
@@ -30,4 +32,42 @@ test('a video that cannot be replaced is not lost: it is saved next to it, check
   assert.equal(Number(probe(saved).video.nb_read_frames), 15);
   assert.equal(qaJson(`${out}.qa.json`).file, saved);
   assert.ok(!fs.existsSync(`${out}.work`));
+});
+
+test('--share: bit rates and picture size for a file size', () => {
+  const hd = { width: 1920, height: 1080, fps: 30 };
+  assert.deepEqual(sharePlan({ maxMB: 10, seconds: 10, sound: true, ...hd }), { videoKbps: 7552, soundKbps: 128, width: 1920, height: 1080 });
+  const long = sharePlan({ maxMB: 10, seconds: 60, sound: true, ...hd });
+  assert.ok(long.width < 1920 && long.width % 2 === 0 && long.height % 2 === 0, 'a long video gets a smaller picture');
+  assert.ok((long.videoKbps + long.soundKbps) * 60 <= 10 * 8000);
+  assert.throws(() => sharePlan({ maxMB: 0.5, seconds: 60, sound: true, ...hd }), /do not fit into 0\.5 MB.*allow at least [\d.]+ MB/);
+  // The size the message asks for is accepted.
+  assert.ok(sharePlan({ maxMB: 0.9, seconds: 60, sound: true, ...hd }).videoKbps >= 80);
+});
+
+test('--share keeps noisy pictures under the size, with their sound, and copies a video that fits', () => {
+  const big = path.join(tmp, 'big.mp4'), copy = path.join(tmp, 'big.share.mp4');
+  const made = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'nullsrc=s=640x360:r=30:d=3,geq=random(1)*255:128:128', '-f', 'lavfi', '-i', 'sine=d=3', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', big], { encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stderr);
+  const video = { seconds: 3, width: 640, height: 360, fps: 30, sound: true };
+  assert.ok(fs.statSync(big).size > 1e6);
+  writeShare(big, copy, { ...video, maxMB: 1 });
+  assert.ok(fs.statSync(copy).size <= 1e6, `${fs.statSync(copy).size} bytes`);
+  assert.equal(Number(probe(copy).video.nb_read_frames), 90);
+  assert.equal(probe(copy).audio.codec_name, 'aac');
+  writeShare(big, copy, { ...video, maxMB: 500 });
+  assert.ok(fs.readFileSync(copy).equals(fs.readFileSync(big)));
+});
+
+test('--share on a render: the copy, and an impossible size is refused before rendering', () => {
+  const out = path.join(tmp, 'shared.mp4');
+  const r = run([smoke, '--out', out, ...SIZE, '--duration', '0.5', '--share']);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(Number(probe(path.join(tmp, 'shared.share.mp4')).video.nb_read_frames), 15);
+  const small = run([smoke, '--out', path.join(tmp, 'never.mp4'), ...SIZE, '--duration', '60', '--share', '0.1']);
+  assert.equal(small.code, 1);
+  assert.match(small.out, /--share 0\.1: 60 s do not fit/);
+  assert.ok(!fs.existsSync(path.join(tmp, 'never.mp4')));
+  assert.match(run([smoke, '--out', path.join(tmp, 'a.webm'), '--alpha', '--share']).out, /--share writes an MP4/);
+  assert.match(run([smoke, '--stills', '0', '--share']).out, /--share works with a video render/);
 });

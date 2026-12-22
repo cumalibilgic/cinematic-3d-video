@@ -83,6 +83,7 @@ Bunları `node scripts\render.mjs my-video\index.html` komutunun sonuna ekle. Ta
 | `--out frames\frame_%05d.png` | After Effects, Premiere ya da DaVinci için numaralı PNG kareler |
 | `--poster 4` | 4. saniyedeki kareyi kapak görseli olarak `video.poster.png` adıyla da yazar |
 | `--gif` | Döngüde oynayan küçük bir önizlemeyi `video.gif` adıyla da yazar |
+| `--share 10` | Sohbet uygulamaları ve e-posta için en fazla 10 MB'lık bir kopya da yazar: `video.share.mp4`. Uzun videoda görüntü küçülür |
 
 Ses, saydamlık ve diğer biçimler için: [`references/formats.md`](../references/formats.md) (İngilizce).
 
