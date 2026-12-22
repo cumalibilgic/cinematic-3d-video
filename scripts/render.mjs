@@ -360,6 +360,11 @@ async function main() {
     if (!stills && endOpt === undefined && durationOpt === undefined && Number.isFinite(sceneDuration) && sceneDuration > 0 && t0 >= sceneDuration) {
       die(`--start ${t0}s is at or past the end of the scene (window.__duration = ${sceneDuration}s). Pick an earlier --start, or pass --end or --duration.`);
     }
+    // Most scenes hold their last picture after the end, so a mistyped time looks like a normal frame.
+    const sceneEnd = Number.isFinite(sceneDuration) && sceneDuration > 0 ? sceneDuration : Infinity;
+    const late = stills ? stills.filter((t) => t > sceneEnd) : [];
+    if (late.length) console.error(`Note: --stills ${late.join(', ')}: after the end of the scene (${sceneEnd}s)`);
+    if (posterAt !== undefined && posterAt !== null && (posterAt > t1 || posterAt < t0)) console.error(`Note: --poster ${posterAt}: outside the rendered part (${t0}s to ${t1}s), so this picture is not in the video`);
     if (!stills && !(t1 > t0)) die('Unknown duration: pass --duration, or have the scene set window.__duration.');
 
     if (sfx && !check) {
