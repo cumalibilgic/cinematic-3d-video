@@ -12,8 +12,19 @@ All notable changes to this project are listed here. Versions follow [Semantic V
   `pingPong()` goes from 0 to 1 and back in a seamless loop. Also the easing curves `inQuart`, `outQuart`, `inOutQuart`,
   `inBack` and `inOutBack`.
 - With `--qa-allow`, the QA summary line also says how many warnings were allowed.
+- `--serve` opens a preview you can pause, scrub and step through frame by frame, with the safe area on request. It reloads when you
+  save the scene and stays at the same moment. `--size`, `--fps` and `--query` work with it.
+- `--init my-video --example pulse` starts a new video from one of the examples.
+- `--share` also writes `video.share.mp4`, a copy of at most 10 MB (or `--share 25`) for chats and mail.
+- Captions: `lib/captions.js` in the starter draws an SRT or WebVTT file into the video and can highlight the word being said.
+- A note when `--stills` or `--poster` name a time that is not in the video.
+- `SECURITY.md`: how to report a security problem in private, and what rendering somebody else's scene means.
 
 ### Fixed
+- A finished video is no longer lost when the old file is open in a player (Windows). It is saved next to it as `video.new.mp4`,
+  and the command ends with an error that says so.
+- `--root` works with a drive or file system root (`C:/`, `/`), a scene on another drive than `--root` is refused with a clear message,
+  and a file that cannot be read no longer ends the whole render.
 - An option given without its value (`--out`, `--audio`, `--root`, `--preset`, `--query`, `--cache-dir`) is an error. It was
   ignored, and the render went on with the default.
 - An unknown option suggests a known one only when the two are close: `--x` or `--foo` no longer get an unrelated suggestion.
