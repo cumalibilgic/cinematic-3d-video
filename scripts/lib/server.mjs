@@ -20,13 +20,17 @@ export function startServer(root, port = 0) {
   };
   const statOrNull = (p) => { try { return fs.statSync(p); } catch { return null; } };
   const base = path.resolve(root);
+  const inside = base.endsWith(path.sep) ? base : base + path.sep; // a drive or file system root already ends in one
+  // A file that exists but cannot be read (locked, no permission) fails only once it is opened, after the headers. Without
+  // a listener that error would end the whole render, so the request is dropped and the page reports a failed load.
+  const send = (stream, res) => stream.on('error', (e) => { console.error(`could not read ${stream.path}: ${e.code}`); res.destroy(); }).pipe(res);
   const server = http.createServer((req, res) => {
     try {
       let pathname;
       try { pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end('bad request'); }
       if (pathname.includes('\0')) { res.writeHead(400); return res.end('bad request'); }
       const file = path.resolve(path.join(base, pathname));
-      if (file !== base && !file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
+      if (file !== base && !file.startsWith(inside)) { res.writeHead(403); return res.end(); }
       let target = file;
       let st = statOrNull(target);
       if (st?.isDirectory()) { target = path.join(target, 'index.html'); st = statOrNull(target); }
@@ -55,7 +59,7 @@ export function startServer(root, port = 0) {
           'Cache-Control': 'no-store',
         });
         if (isHead) return res.end();
-        return fs.createReadStream(target, { start, end }).pipe(res);
+        return send(fs.createReadStream(target, { start, end }), res);
       }
       res.writeHead(200, {
         'Content-Type': contentType,
@@ -64,7 +68,7 @@ export function startServer(root, port = 0) {
         'Cache-Control': 'no-store',
       });
       if (isHead) return res.end();
-      fs.createReadStream(target).pipe(res);
+      send(fs.createReadStream(target), res);
     } catch { res.writeHead(500); res.end(); }
   });
   return new Promise((resolve, reject) => {

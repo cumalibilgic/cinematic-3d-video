@@ -138,10 +138,12 @@ async function main() {
 
   if (o.root === true || (o.root !== undefined && !String(o.root).trim())) die('--root needs a folder path');
   const root = path.resolve(o.root ?? path.dirname(scene ?? '.'));
-  const rel = path.relative(root, path.resolve(scene ?? '.')).split(path.sep).join('/');
+  const relPath = path.relative(root, path.resolve(scene ?? '.'));
+  // On Windows the relative path to another drive is an absolute one.
+  if (path.isAbsolute(relPath) || relPath.split(path.sep)[0] === '..') die(`the scene must live inside --root (${root})`);
+  const rel = relPath.split(path.sep).join('/');
   // Folder names may hold characters that mean something in a URL (#, %, ?), so each part is encoded.
   const relUrl = rel.split('/').map(encodeURIComponent).join('/');
-  if (rel.startsWith('..')) die('the scene must live inside --root');
 
   if (o.serve) {
     const rawPort = o.port;
