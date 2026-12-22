@@ -119,6 +119,15 @@ test('Chrome starts without its own background traffic (updates, sync, metrics)'
   }
 });
 
+test('a process that outlives Chrome does not keep the command running', { skip: process.platform === 'win32' && 'needs a shell-script chrome' }, () => {
+  const wrapper = path.join(tmp, 'chrome-with-a-leftover');
+  fs.writeFileSync(wrapper, `#!/bin/sh\nsleep 100 &\nexec "${findChrome()}" "$@"\n`, { mode: 0o755 });
+  const began = Date.now();
+  const r = run([smoke, '--check'], { env: { ...process.env, CHROME_PATH: wrapper }, stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.equal(r.code, 0, r.out);
+  assert.ok(Date.now() - began < 90000, 'ended before the leftover process did');
+});
+
 test('a Chrome that does not start in time is stopped, and the command ends with a clear error', () => {
   // 1 ms is too short for any Chrome. The renderer used to leave it running and then wait for it forever.
   const isoTmp = fs.mkdtempSync(path.join(tmp, 'iso-start-'));

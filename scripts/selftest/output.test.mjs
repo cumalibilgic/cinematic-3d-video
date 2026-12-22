@@ -5,8 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { sharePlan, writeShare } from '../lib/encode.mjs';
+import { capture } from '../lib/chrome.mjs';
 import { placeVideo } from '../lib/util.mjs';
-import { probe, qaJson, run, SIZE, smoke, tmp } from './helpers.mjs';
+import { probe, qaJson, run, SIZE, smoke, tmp, writeScene } from './helpers.mjs';
 
 test('placeVideo replaces the old video, and keeps the new one when the old one cannot be replaced', async () => {
   const dir = path.join(tmp, 'place'), at = (f) => path.join(dir, f), quick = { tries: 2, waitMs: 1 };
@@ -32,6 +33,28 @@ test('a video that cannot be replaced is not lost: it is saved next to it, check
   assert.equal(Number(probe(saved).video.nb_read_frames), 15);
   assert.equal(qaJson(`${out}.qa.json`).file, saved);
   assert.ok(!fs.existsSync(`${out}.work`));
+});
+
+test('an error in the middle of a render ends the command and leaves nothing behind', () => {
+  const scene = writeScene('breaks-later', '<!doctype html><script>window.__duration = 2; window.seek = (t) => { if (t > 0.5) throw new Error("boom"); }; window.__ready = true;</script>');
+  const out = path.join(tmp, 'breaks.mp4');
+  const r = run([scene, '--out', out, ...SIZE, '--workers', '2'], { timeout: 90000 });
+  assert.equal(r.code, 1, `exit code ${r.code} (null: still running after 90 s)\n${r.out}`);
+  assert.match(r.out, /boom/);
+  assert.ok(!fs.existsSync(out) && !fs.existsSync(`${out}.work`));
+});
+
+test('a screenshot that Chrome refuses once is taken again; other errors are not repeated', async () => {
+  const chrome = (...answers) => { let n = 0; return Object.assign(async () => { const a = answers[Math.min(n, answers.length - 1)]; n++; if (a instanceof Error) throw a; return { data: a }; }, { calls: () => n }); };
+  const refused = new Error('Unable to capture screenshot'), quick = { waitMs: 1 };
+  const once = chrome(refused, Buffer.from('ok').toString('base64'));
+  assert.equal(String(await capture(once, {}, 'late', quick)), 'ok');
+  const never = chrome(refused);
+  await assert.rejects(capture(never, {}, 'late', quick), /Unable to capture/);
+  assert.equal(never.calls(), 3);
+  const closed = chrome(new Error('DevTools connection closed'));
+  await assert.rejects(capture(closed, {}, 'late', quick), /closed/);
+  assert.equal(closed.calls(), 1);
 });
 
 test('--share: bit rates and picture size for a file size', () => {

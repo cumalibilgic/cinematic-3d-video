@@ -194,11 +194,9 @@ async function attachSession(chrome, { width, height, scale, verbose, alpha, cac
     try { await withTimeout(cdp.send('Browser.close'), 1500, 'Browser.close timeout'); } catch { /* fall back to kill */ }
     cdp.close();
     await waitExit(chrome.proc, 1000);
-    if (chrome.proc.exitCode === null && chrome.proc.signalCode === null) {
-      try { chrome.proc.kill(); } catch { /* already exited */ }
-      await waitExit(chrome.proc, 1000);
-    }
-    removeProfile(chrome.userDir);
+    // Also when Chrome has closed: a process it started can live on and hold its error output open, and that alone would
+    // keep this command running after its last message.
+    await killChrome(chrome);
   };
   const gl = probeGl ? await evaluate(S, GL_PROBE) : null; // the first call that needs the GPU process
   // Why the scene cannot become ready any more, or null: a script ended with an error and nothing is loading.
@@ -210,6 +208,21 @@ export async function evaluate(S, expression) {
   const r = await S('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
   if (r.exceptionDetails) throw new Error('Page error: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
   return r.result.value;
+}
+
+/**
+ * A screenshot as a Buffer. Chrome sometimes refuses a single one ("Unable to capture screenshot", seen on a macOS CI
+ * runner in the middle of a render) and takes the next, so it is asked again before a whole render is given up.
+ */
+export async function capture(S, params, timeoutMessage, { tries = 3, waitMs = 250 } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      return Buffer.from((await withTimeout(S('Page.captureScreenshot', params), 60000, timeoutMessage)).data, 'base64');
+    } catch (e) {
+      if (i >= tries || !/unable to capture/i.test(e.message)) throw e;
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
 }
 
 const GL_PROBE = `(() => {

@@ -30,6 +30,8 @@ without its value now stops instead of ignoring it.
 ### Fixed
 - A finished video is no longer lost when the old file is open in a player (Windows). It is saved next to it as `video.new.mp4`,
   and the command ends with an error that says so.
+- The command always ends after its last message. A process that Chrome had started and that lived on kept it running (macOS, Linux).
+- When Chrome refuses a single screenshot, it is asked again instead of giving up the whole render.
 - `--root` works with a drive or file system root (`C:/`, `/`), a scene on another drive than `--root` is refused with a clear message,
   and a file that cannot be read no longer ends the whole render.
 - An option given without its value (`--out`, `--audio`, `--root`, `--preset`, `--query`, `--cache-dir`) is an error. It was
