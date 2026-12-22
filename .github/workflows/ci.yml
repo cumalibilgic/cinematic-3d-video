@@ -6,12 +6,20 @@ on:
     tags: ['v*']
   pull_request:
 
+permissions:
+  contents: read
+
+# A new push to a pull request stops the run of the push before it; runs on main and for tags always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install ffmpeg
@@ -26,7 +34,7 @@ jobs:
           cp -r templates/starter /tmp/starter
           node scripts/render.mjs /tmp/starter/index.html --stills 0,2,4,6,7.5 --sheet --out stills --width 960 --height 540
           node scripts/render.mjs /tmp/starter/index.html --out starter.mp4 --duration 1 --width 640 --height 360
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: starter-stills
           path: |
@@ -43,8 +51,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       # The full build: the self-test needs libvpx-vp9, prores_ks and drawtext.
@@ -66,8 +74,8 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install ffmpeg

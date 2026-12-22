@@ -1,0 +1,27 @@
+name: Release draft
+
+# A version tag prepares the release as a draft: notes from CHANGELOG.md and the skill zip. Nothing is public until a
+# maintainer reads the draft and presses "Publish release".
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Write the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          test "$(node scripts/render.mjs --version)" = "${TAG#v}" || { echo "the tag $TAG and VERSION in scripts/render.mjs differ"; exit 1; }
+          awk -v v="${TAG#v}" 'index($0, "## [") == 1 { on = index($0, "## [" v "]") == 1; next } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md" || { echo "CHANGELOG.md has no notes for $TAG"; exit 1; }
+          git archive --format=zip --prefix=cinematic-3d-video/ -o cinematic-3d-video.zip HEAD -- . ':(exclude)evals' ':(exclude,glob)examples/*/preview.webp' ':(exclude,glob)docs/*.webp' ':(exclude)templates/blender/preview.gif'
+          gh release create "$TAG" cinematic-3d-video.zip --draft --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

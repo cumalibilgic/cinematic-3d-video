@@ -190,6 +190,7 @@ test('the plugin manifest is ready for the plugin directory: version, name, icon
 
 test('the release zip command in CONTRIBUTING.md leaves out the evals and preview images, and nothing else', { skip: !fs.existsSync(path.join(root, '.git')) && 'not a git checkout' }, () => {
   const command = /git archive --format=zip .* vX\.Y\.Z -- (.+)/.exec(fs.readFileSync(path.join(root, 'CONTRIBUTING.md'), 'utf8'))[1];
+  assert.ok(fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8').includes(`HEAD -- ${command.trim()}`), 'release.yml builds the same zip');
   const pathspecs = command.trim().split(' ').map((s) => s.replace(/^'|'$/g, ''));
   const files = (...args) => { const r = spawnSync('git', ['ls-files', ...args], { cwd: root, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim().split('\n'); };
   const kept = new Set(files('--', ...pathspecs));
