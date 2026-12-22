@@ -2,7 +2,7 @@
 import { die } from './util.mjs';
 
 const KNOWN_FLAGS = new Set([
-  'doctor', 'help', 'version', 'list-sounds', 'init', 'hello', 'from-frames', 'root', 'serve', 'port', 'size', 'width', 'height', 'fps', 'scale',
+  'doctor', 'help', 'version', 'list-sounds', 'init', 'example', 'hello', 'from-frames', 'root', 'serve', 'port', 'size', 'width', 'height', 'fps', 'scale',
   'stills', 'sheet', 'check', 'alpha', 'out', 'png', 'blur', 'shutter', 'workers',
   'timeout', 'crf', 'preset', 'start', 'end', 'duration', 'gl', 'audio', 'query',
   'no-cache', 'cache-dir', 'verbose', 'allow-errors', 'qa', 'qa-strict', 'qa-white', 'qa-allow', 'qa-loop',
