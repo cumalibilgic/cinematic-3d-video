@@ -141,6 +141,16 @@ test('motion helpers: envelope and pingPong', async () => {
   assert.equal(m.pingPong(1, 0), 0);
 });
 
+test('references/formats.md and both guides name every built-in sound', async () => {
+  const { SOUND_LIST } = await import(pathToFileURL(path.join(root, 'scripts', 'lib', 'sounds.mjs')));
+  const read = (...f) => fs.readFileSync(path.join(root, ...f), 'utf8');
+  const table = read('references', 'formats.md').split('\n').filter((l) => /^ +\| `/.test(l)).join('\n');
+  for (const { name, dur } of SOUND_LIST) {
+    assert.ok(table.split('\n').some((l) => l.includes(`\`${name}\``) && l.includes(`${dur} s`)), `formats.md: ${name}, ${dur} s`);
+    for (const guide of ['guide.md', 'guide.tr.md']) assert.match(read('docs', guide), new RegExp(`[\`"]${name}[\`"]`), `${guide}: ${name}`);
+  }
+});
+
 test('SKILL.md points to files that exist, and references/looks.md has its six looks', () => {
   const skill = fs.readFileSync(path.join(root, 'SKILL.md'), 'utf8');
   const paths = [...skill.matchAll(/`((?:references|examples|templates|scripts)\/[\w./-]+)`/g)].map((m) => m[1]);
