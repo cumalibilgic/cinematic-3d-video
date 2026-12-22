@@ -18,7 +18,7 @@ contact sheet, the `--qa` checks, the offline cache and the error messages. CI a
 its stills to the run, so you can see the look.
 
 Run both before opening a pull request; CI runs the same commands on Linux. On Windows and macOS it runs the
-tests that depend on the system (`SELFTEST_FILES=cli,frames,lib,render,unit`): without a GPU, software WebGL is too slow
+tests that depend on the system (`SELFTEST_FILES=cli,frames,lib,output,render,unit`): without a GPU, software WebGL is too slow
 there for the rest. On a slow machine `SELFTEST_TIMEOUT=600` gives each render 600 s instead of 180 s.
 
 With Blender installed and `blender` on PATH, the self-test also renders one frame with the Blender template
@@ -58,7 +58,7 @@ the top of `render.mjs`.
 - Use [Conventional Commits](https://www.conventionalcommits.org): `fix:`, `feat:`, `docs:`, `ci:`, with an optional
   scope such as `docs(contract):`. Short, imperative, in English.
 - If you change behaviour (renderer flags, output, error messages, math helpers), add or update a test in
-  `scripts/selftest/` that would fail without your change. The tests are split by area (`blender`, `cli`, `frames`, `render`, `media`,
+  `scripts/selftest/` that would fail without your change. The tests are split by area (`blender`, `cli`, `frames`, `output`, `render`, `media`,
   `qa`, `unit`, and `lib` for the modules in `scripts/lib/`, without Chrome and in under a second), share `helpers.mjs`, and `scripts/selftest.mjs` runs the files in parallel; pass
   `--test-name-pattern="..."` to run some of them, or `SELFTEST_CONCURRENCY=1` for one file at a time.
 - When a user-visible option changes, update `docs/guide.md`, `docs/guide.tr.md` and `references/`. Keep both READMEs short:

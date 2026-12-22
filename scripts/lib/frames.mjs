@@ -8,7 +8,7 @@ import { analyseAudio, mixCues, muxSound } from './audio.mjs';
 import { encoderArgs, faststartArgs, writeGif } from './encode.mjs';
 import { qaPicture, qaVideoFrames } from './qa-picture.mjs';
 import { qaReport } from './qa-report.mjs';
-import { die } from './util.mjs';
+import { die, placedElsewhere, placeVideo } from './util.mjs';
 
 // Options that steer Chrome or the scene. The frames are finished pictures, so these would silently do nothing.
 const SCENE_ONLY = ['stills', 'sheet', 'check', 'serve', 'port', 'root', 'size', 'width', 'height', 'scale', 'blur', 'shutter', 'workers', 'gl',
@@ -122,25 +122,26 @@ export async function renderFrames(src, { out, outBase, ext, fps, alpha, crf, pr
       muxSound({ video, final, ext, audioFile, from: from + t0, seconds: total / fps, soundSeconds: audio.rms.length / audio.rate - t0, loudnorm, audioFade: sfx && musicFile ? 0 : audioFade, faststart });
       video = final;
     }
-    fs.renameSync(video, out);
-    console.error(`Done: ${out}  (${((Date.now() - began) / 1000).toFixed(1)} s)`);
+    const saved = await placeVideo(video, out);
+    console.error(`Done: ${saved}  (${((Date.now() - began) / 1000).toFixed(1)} s)`);
 
     if (posterAt !== undefined) {
       const i = Math.min(src.files.length - 1, Math.round((posterAt ?? (t0 + t1) / 2) * fps)), file = `${outBase}.poster.png`;
       fs.copyFileSync(path.join(src.dir, src.files[i]), file);
       console.error(`wrote ${file} (${src.files[i]}, t=${+(i / fps).toFixed(3)}s)`);
     }
-    if (gif) writeGif(['-i', out], `${outBase}.gif`, { width, height, fps });
+    if (gif) writeGif(['-i', saved], `${outBase}.gif`, { width, height, fps });
     if (qa) {
       const qaStart = Date.now();
-      const stats = await qaVideoFrames(['-i', out], { width, height, white: qaWhite, vp9Alpha: alpha && ext === '.webm' });
+      const stats = await qaVideoFrames(['-i', saved], { width, height, white: qaWhite, vp9Alpha: alpha && ext === '.webm' });
       const picture = qaPicture(stats, stats.map((_, i) => t0 + i / fps), { stills: false, fps, alpha, loop: qaLoop });
       // Text is read from a web page; in finished pictures there is nothing to read it from.
       picture.checks = picture.checks.filter((c) => c !== 'text' && c !== 'contrast');
-      const report = qaReport({ file: qaFile, out, kind: 'video', width, height, fps, duration: t1 - t0, picture, textWarnings: [], white: qaWhite, ms: Date.now() - qaStart, allow: qaAllow });
+      const report = qaReport({ file: qaFile, out: saved, kind: 'video', width, height, fps, duration: t1 - t0, picture, textWarnings: [], white: qaWhite, ms: Date.now() - qaStart, allow: qaAllow });
       console.log('QA  SKIP  text, contrast: finished frames hold no text to read; look at the text yourself');
       if (qaStrict && !report.ok) die(`--qa-strict: QA reported ${report.warnings.length} warning(s)`);
     }
+    if (saved !== out) die(placedElsewhere(out, saved));
   } finally {
     process.off('SIGINT', onSignal);
     process.off('SIGTERM', onSignal);
