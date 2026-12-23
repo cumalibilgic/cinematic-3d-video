@@ -4,6 +4,10 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added
+- `--init my-video --look dark-studio` starts a new video from a ready-made look with its own object, motion and sounds:
+  `dark-studio` (a camera lens), `bright-minimal` (a phone and cards) or `bold-pop` (a bouncing ball and hard cuts).
+
 ## [0.14.0] - 2026-12-22
 
 `--serve` is now a real preview: pause, step through the frames, and see your change when you save. A new video can start from one of

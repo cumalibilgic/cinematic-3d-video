@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bright minimal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #eef0f3; overflow: hidden; }
+  canvas { display: block; }
+  #title { position: absolute; left: 8vw; top: 50%; color: #1b1f2a; opacity: 0;
+    font: 700 min(8.4vh, 9vw)/1.05 Inter, sans-serif; letter-spacing: -.02em; }
+  #title small { display: block; margin-top: 2.6vh; font-weight: 400; font-size: .36em; letter-spacing: 0; color: #525b6e; }
+  @media (max-aspect-ratio: 1/1) { #title { top: 13vh; right: 8vw; text-align: center; } }
+</style>
+<link rel="stylesheet" href="./fonts/fonts.css">
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/build/three.module.min.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="title">Your title<small>One friendly sentence about it</small></div>
+<script type="module">
+// Bright minimal: a phone builds its own screen, then cards lift off it. Swap BRAND and the cards; for a real app put
+// its screenshot on the screen with loadPicture() (see references/assets.md).
+import { THREE, createStage, installTimeline, ease, seg, stagger, spring, keys } from './lib/stage.js';
+
+const DURATION = 8; // seconds
+const BRAND = 0x3b6cff, WARM = 0xff8a3d, MINT = 0x2fc493, INK = 0x1b1f2a;
+const stage = createStage({ background: 0xeef0f3, fov: 30, envIntensity: 0.3, bloom: null });
+const { scene, camera, renderer } = stage;
+renderer.toneMapping = THREE.NoToneMapping; // colours come out as they are written, which matters for a brand
+if (!stage.alpha) scene.fog = new THREE.FogExp2(0xeef0f3, 0.012);
+
+// a rounded slab, front face at z = depth
+const slab = (w, h, depth, r, color, rough = 0.5) => {
+  const s = new THREE.Shape(), x = w / 2, y = h / 2;
+  s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2);
+  s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5);
+  const b = Math.min(0.02, depth / 3);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: depth - 2 * b, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 4, curveSegments: 24 });
+  geo.translate(0, 0, b);
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: rough }));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+};
+const at = (parent, m, x, y, z = 0) => { m.position.set(x, y, z); parent.add(m); return m; };
+
+// ---- the phone and what is on its screen ------------------------------------------------------------------
+const phone = new THREE.Group();
+at(phone, slab(2.3, 4.7, 0.26, 0.36, 0x20242f, 0.35), 0, 0);
+at(phone, slab(2.12, 4.52, 0.03, 0.28, 0xffffff, 0.6), 0, 0, 0.25);
+at(phone, slab(0.56, 0.13, 0.02, 0.065, 0x20242f), 0, 2.02, 0.28);
+const GLASS = 0.29; // z of the screen
+const screen = new THREE.Group(); screen.position.z = GLASS; phone.add(screen);
+const pops = [];    // things that appear one after another
+const pop = (m, order) => { pops.push({ m, order }); return m; };
+pop(at(screen, slab(0.42, 0.42, 0.03, 0.21, BRAND), -0.72, 1.6), 0);
+pop(at(screen, slab(0.86, 0.13, 0.02, 0.06, INK), 0.05, 1.68), 0.5);
+pop(at(screen, slab(0.56, 0.09, 0.02, 0.04, 0xb9c1d0), -0.1, 1.49), 1);
+const ROWS = [-1.0, -1.42, -1.84];
+ROWS.forEach((y, i) => {
+  pop(at(screen, slab(0.26, 0.26, 0.03, 0.08, [MINT, WARM, BRAND][i]), -0.78, y), 5 + i);
+  pop(at(screen, slab(0.95 - i * 0.16, 0.09, 0.02, 0.045, 0xc6cddb), -0.08 - i * 0.08, y), 5.4 + i);
+  pop(at(screen, slab(0.26, 0.09, 0.02, 0.045, INK), 0.8, y), 5.7 + i);
+});
+
+// ---- three cards that lift off the screen --------------------------------------------------------------------
+const cards = [0, 1, 2].map(() => { const g = new THREE.Group(); screen.add(g); return g; });
+// 1: a chart whose bars grow
+cards[0].add(slab(1.86, 1.36, 0.06, 0.16, 0xffffff, 0.55));
+const bars = [0.42, 0.62, 0.5, 0.78, 0.68, 1.0].map((h, i) => { const b = at(cards[0], slab(0.17, 0.92, 0.05, 0.07, i === 5 ? BRAND : 0xb9cbff), -0.65 + i * 0.26, 0, 0.06); return { b, h }; });
+// 2: a ring that fills
+cards[1].add(slab(1.12, 1.12, 0.06, 0.2, BRAND, 0.45));
+at(cards[1], new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.065, 20, 96), new THREE.MeshStandardMaterial({ color: 0x86a5ff, roughness: 0.5 })), 0, 0, 0.09);
+const ring = at(cards[1], new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.07, 20, 160), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })), 0, 0, 0.1);
+ring.scale.x = -1; // fills clockwise, from the top
+ring.rotation.z = -Math.PI / 2;
+const ringCount = ring.geometry.index.count;
+{ // the index runs around the tube first; sorted by segment along the ring it can be drawn part by part
+  const idx = [...ring.geometry.index.array], tris = [], p = 161;
+  for (let i = 0; i < idx.length; i += 3) tris.push([Math.min(idx[i] % p, idx[i + 1] % p, idx[i + 2] % p), idx[i], idx[i + 1], idx[i + 2]]);
+  ring.geometry.setIndex(tris.sort((a, b) => a[0] - b[0]).flatMap((x) => x.slice(1)));
+}
+// 3: a switch that turns on
+cards[2].add(slab(1.5, 0.62, 0.06, 0.2, 0xffffff, 0.55));
+at(cards[2], slab(0.5, 0.1, 0.03, 0.05, INK), -0.36, 0.08, 0.06);
+at(cards[2], slab(0.36, 0.08, 0.03, 0.04, 0xb9c1d0), -0.43, -0.1, 0.06);
+const pill = at(cards[2], slab(0.5, 0.28, 0.04, 0.14, 0xc6cddb), 0.42, 0, 0.06);
+const knob = at(cards[2], new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.06, 48), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })), 0.3, 0, 0.13);
+knob.rotation.x = Math.PI / 2;
+const OFF = new THREE.Color(0xc6cddb), ON = new THREE.Color(MINT);
+const HOME = [[0, 0.36, 0], [0, 0.36, 0], [0, 0.36, 0]], AWAY = [[-0.95, 0.75, 0.85], [1.35, 1.5, 0.6], [1.0, -0.95, 1.05]];
+scene.add(phone);
+
+// ---- light: one soft key and a bright room; the shadow falls on an invisible wall and floor ----------------------
+scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe6f5, 1.55));
+const key = new THREE.DirectionalLight(0xffffff, 1.35);
+key.position.set(-3.5, 6, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 9;
+key.shadow.bias = -0.0005;
+Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 });
+scene.add(key);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({ color: 0x1b2a4a, opacity: 0.13 }));
+wall.position.z = -1.6;
+wall.receiveShadow = true;
+if (!stage.alpha) scene.add(wall);
+
+const titleEl = document.getElementById('title');
+function update(t) {
+  const tall = camera.aspect < 1;
+  const enter = seg(t, 0.05, 1.3, ease.outExpo);
+  phone.position.set(0, -5.5 * (1 - enter) + Math.sin(t * 1.1) * 0.05, 0);
+  phone.rotation.set(-0.06 + 0.35 * (1 - enter), keys([[0, 0.75], [2.4, 0.3], [DURATION, -0.42]], t, ease.inOutSine), 0.03);
+  for (const { m, order } of pops) m.scale.setScalar(Math.max(0.001, seg(t, 0.7 + order * 0.11, 0.5, ease.outBack)));
+
+  cards.forEach((c, i) => {
+    const k = i === 0 ? seg(t, 2.5, 1.1, ease.inOutCubic) : seg(t, 2.8 + i * 0.35, 0.9, ease.outBack);
+    c.position.set(...HOME[i].map((a, j) => a + (AWAY[i][j] - a) * k));
+    c.position.y += Math.sin(t * 1.3 + i * 2) * 0.04 * k;
+    c.scale.setScalar(i === 0 ? Math.max(0.001, seg(t, 1.1, 0.5, ease.outBack)) * (1 + 0.08 * k) : Math.max(0.001, k));
+  });
+  bars.forEach(({ b, h }, i) => { const g = Math.max(0.03, h * stagger(t, i, 1.4, 0.09, 0.7, ease.outCubic)); b.scale.y = g; b.position.y = -0.48 + 0.46 * g; });
+  ring.geometry.setDrawRange(0, Math.round((ringCount / 3) * 0.78 * seg(t, 3.4, 1.4, ease.inOutCubic)) * 3);
+  const on = seg(t, 4.7, 0.35, ease.inOutCubic);
+  knob.position.x = 0.3 + 0.24 * on;
+  pill.material.color.copy(OFF).lerp(ON, on);
+
+  // the phone starts in the middle and makes room for the title
+  const room = seg(t, 4.4, 1.3, ease.inOutCubic), dist = keys([[0, 11.4], [3, 10.2], [DURATION, 11.4]], t, ease.inOutSine) * (tall ? 1.62 : 1);
+  const aimX = tall ? 0.15 : -1.9 * room, aimY = tall ? 1.25 * room : 0.05;
+  camera.position.set(aimX + Math.sin(t * 0.35) * 0.5, aimY + 0.3, dist);
+  camera.lookAt(aimX, aimY, 0);
+  const a = seg(t, 5.0, 0.8, ease.outCubic);
+  titleEl.style.opacity = a;
+  titleEl.style.transform = `translateY(calc(${tall ? '0%' : '-50%'} + ${(1 - a) * 3}vh))`;
+}
+installTimeline({ duration: DURATION, update, render: stage.render });
+</script>
+</body>
+</html>

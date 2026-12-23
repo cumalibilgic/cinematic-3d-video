@@ -7,7 +7,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import net from 'node:net';
 import { root, run, tmp } from './helpers.mjs';
 import { closestFlag, parseArgs, parseNumberOpt, parseSizeOpt, stillName } from '../lib/cli.mjs';
-import { exampleHints, exampleNames, initProject, nextSteps } from '../lib/init.mjs';
+import { exampleNames, initProject, lookNames, nextSteps, sceneHints } from '../lib/init.mjs';
 import { analyseAudio, readSoundCues } from '../lib/audio.mjs';
 import { makeSound, SOUND_NAMES } from '../lib/sounds.mjs';
 import { qaPicture, runsOf } from '../lib/qa-picture.mjs';
@@ -92,7 +92,7 @@ test('init: copies the starter into a new or empty folder and never overwrites',
 
 test('init --example: the example with the starter around it, and commands that fit it', () => {
   for (const name of exampleNames()) {
-    const dir = path.join(tmp, 'examples', name), html = fs.readFileSync(initProject(dir, name), 'utf8');
+    const dir = path.join(tmp, 'examples', name), html = fs.readFileSync(initProject(dir, { example: name }), 'utf8');
     assert.ok(fs.existsSync(path.join(dir, 'lib', 'stage.js')));
     assert.doesNotMatch(html, /templates\/starter|repository root|render\.mjs|To use it elsewhere/, name);
     // Every file the page names is there, and apart from comments it is the example.
@@ -100,15 +100,35 @@ test('init --example: the example with the starter around it, and commands that 
     const code = (text) => text.replaceAll('../../templates/starter/', './').split(/\r?\n/).filter((l) => !l.startsWith('//')).join('\n');
     assert.equal(code(html), code(fs.readFileSync(path.join(root, 'examples', name, 'index.html'), 'utf8')), name);
   }
-  assert.equal(exampleHints('vertical-social').size, '--size vertical');
-  assert.deepEqual(exampleHints('pulse'), { size: '', stills: '2.4,5.4,8.4,11.4' }); // 12 s, the sum of its shots
-  assert.throws(() => initProject(path.join(tmp, 'x1'), 'plse'), /--example needs one of: .*pulse.* \(got "plse"\)/);
-  assert.throws(() => initProject(path.join(tmp, 'x1'), true), /--example needs one of/);
+  assert.equal(sceneHints({ example: 'vertical-social' }).size, '--size vertical');
+  assert.deepEqual(sceneHints({ example: 'pulse' }), { size: '', stills: '2.4,5.4,8.4,11.4', sfx: '' }); // 12 s, the sum of its shots
+  assert.throws(() => initProject(path.join(tmp, 'x1'), { example: 'plse' }), /--example needs one of: .*pulse.* \(got "plse"\)/);
+  assert.throws(() => initProject(path.join(tmp, 'x1'), { example: true }), /--example needs one of/);
   assert.ok(!fs.existsSync(path.join(tmp, 'x1')), 'a wrong name leaves no folder behind');
   const r = run(['--init', path.join(tmp, 'from-social'), '--example', 'vertical-social']);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /--size vertical --stills [\d.,]+ --sheet/);
   assert.match(run(['--example', 'pulse']).out, /--example goes with --init/);
+});
+
+test('init --look: a complete folder, with sounds that fall inside the video', () => {
+  assert.deepEqual(lookNames(), ['bold-pop', 'bright-minimal', 'dark-studio']);
+  for (const look of lookNames()) {
+    const dir = path.join(tmp, 'looks', look), html = fs.readFileSync(initProject(dir, { look }), 'utf8');
+    for (const [, file] of html.matchAll(/["'](\.\/[^"']+\.(?:js|css))["']/g)) assert.ok(fs.existsSync(path.join(dir, file)), `${look}: ${file}`);
+    const { stills, sfx } = sceneHints({ look }), seconds = Number(stills.split(',').at(-1)) / 0.95;
+    assert.equal(sfx, 'cues.json');
+    for (const cue of JSON.parse(fs.readFileSync(path.join(dir, sfx), 'utf8'))) assert.ok(cue.at < seconds, `${look}: ${cue.sound} at ${cue.at}`);
+  }
+  const x2 = path.join(tmp, 'x2');
+  assert.throws(() => initProject(x2, { look: 'dark' }), /--look needs one of: bold-pop, bright-minimal, dark-studio \(got "dark"\)/);
+  assert.throws(() => initProject(x2, { look: true }), /--look needs one of/);
+  assert.throws(() => initProject(x2, { look: 'bold-pop', example: 'pulse' }), /--look or --example, not both/);
+  assert.ok(!fs.existsSync(x2), 'a wrong name leaves no folder behind');
+  const r = run(['--init', path.join(tmp, 'from-look'), '--look', 'bold-pop']);
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /--out \S*video\.mp4"? --sfx \S*cues\.json/);
+  assert.match(run(['--look', 'bold-pop']).out, /--look goes with --init/);
 });
 
 test('audio: sound cues are read relative to their file, and a bad one is named', () => {

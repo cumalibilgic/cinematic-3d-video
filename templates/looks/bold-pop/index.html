@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bold pop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #ff5a36; overflow: hidden; }
+  canvas { display: block; }
+  .word { position: absolute; left: 6vw; right: 6vw; text-align: center; color: #fff; opacity: 0; font: 700 min(26vh, 21vw)/.9 Inter, sans-serif; letter-spacing: -.04em; text-transform: uppercase; }
+  #one { top: 34vh; text-align: left; font-size: min(38vh, 21vw); } #two { top: 12vh; text-align: left; font-size: min(28vh, 17vw); }
+  @media (max-aspect-ratio: 1/1) { #one, #two { top: 13vh; text-align: center; font-size: 26vw; } }
+  #title { top: 13vh; font-size: min(19vh, 15vw); color: #1b1440; }
+  #title small { display: block; margin-top: 2.4vh; font-size: .26em; letter-spacing: .02em; text-transform: none; }
+</style>
+<link rel="stylesheet" href="./fonts/fonts.css">
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/build/three.module.min.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="one" class="word">Big</div><div id="two" class="word">Loud</div><div id="title" class="word">Your title<small>Your offer or web address</small></div>
+<script type="module">
+// Bold pop: one ball, three hard cuts, a new colour at each. It squashes when it lands, and every landing is on a cut or a
+// word. Swap COLOURS and the words; put your product in place of the ball for the last shot.
+import { THREE, createStage, installTimeline, ease, seg, stagger, shotAt, lerp } from './lib/stage.js';
+
+const SHOTS = [['drop', 1.9], ['steps', 2.1], ['name', 3]];
+const DURATION = SHOTS.reduce((sum, [, s]) => sum + s, 0);
+const COLOURS = { drop: 0xff5a36, steps: 0x2a22e8, name: 0xffc62b }; // each shot's background
+const stage = createStage({ background: COLOURS.drop, fov: 32, envIntensity: 0.3, bloom: null });
+const { scene, camera, renderer } = stage;
+renderer.toneMapping = THREE.NoToneMapping; // colours come out as they are written, which matters for a brand
+
+const matte = (color, roughness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness });
+const solid = (geo, color, parent) => { const m = new THREE.Mesh(geo, matte(color)); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
+const sets = Object.fromEntries(SHOTS.map(([name]) => { const g = new THREE.Group(); scene.add(g); return [name, g]; }));
+
+// the ball: two colours, so its spin shows
+const ball = new THREE.Group();
+solid(new THREE.SphereGeometry(0.62, 64, 48, 0, Math.PI * 2, 0, Math.PI / 2), 0xfff3e6, ball);
+const half = solid(new THREE.SphereGeometry(0.62, 64, 48, 0, Math.PI * 2, 0, Math.PI / 2), 0x1b1440, ball);
+half.rotation.x = Math.PI;
+solid(new THREE.CylinderGeometry(0.632, 0.632, 0.12, 64), 0xffc62b, ball);
+const squash = new THREE.Group(); // squash around the point of contact, whatever way the ball is turned
+squash.add(ball);
+scene.add(squash);
+
+// drop: a stack of discs that gives way under the ball
+const discs = [[1.7, 0x2a22e8], [1.35, 0xffc62b], [1.0, 0xfff3e6]].map(([r, c], i) => { const m = solid(new THREE.CylinderGeometry(r, r, 0.34, 96), c, sets.drop); m.position.y = 0.17 + i * 0.34; return m; });
+// steps: columns that shoot up just before the ball needs them
+const STEPS = [[-2.7, 0.9, 0xff5a36], [-0.9, 1.5, 0xffc62b], [0.9, 2.1, 0xff8fb8], [2.7, 2.7, 0xfff3e6]];
+const columns = STEPS.map(([x, h, c]) => { const m = solid(new THREE.BoxGeometry(1.25, h, 1.25), c, sets.steps); m.position.x = x; return m; });
+// name: shapes that burst out and keep turning
+const SHAPES = [
+  [new THREE.TorusGeometry(0.55, 0.22, 32, 96), 0xff5a36, -3.1, 1.0], [new THREE.ConeGeometry(0.6, 1.1, 64), 0x2a22e8, 2.0, 0.55],
+  [new THREE.BoxGeometry(0.85, 0.85, 0.85), 0xff8fb8, 3.4, 1.15], [new THREE.CapsuleGeometry(0.3, 0.7, 16, 48), 0x2a22e8, -1.9, 0.5],
+  [new THREE.CylinderGeometry(0.5, 0.5, 0.22, 64), 0xfff3e6, 4.5, 0.4], [new THREE.OctahedronGeometry(0.55), 0xfff3e6, -4.4, 0.55],
+].map(([geo, c, x, y], i) => ({ m: solid(geo, c, sets.name), x, y, i }));
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.ShadowMaterial({ color: 0x1a0830, opacity: 0.32 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+if (!stage.alpha) scene.add(floor);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffd9cc, 1.3));
+const key = new THREE.DirectionalLight(0xffffff, 1.75);
+key.position.set(-4, 8, 5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 24 });
+scene.add(key);
+
+// Height of a throw from y0 to y1 with its top at `top`; k is 0..1.
+const arc = (k, y0, y1, top) => { const a = Math.sqrt(top - y0), b = Math.sqrt(top - y1), s = k * (a + b) - a; return top - s * s; };
+const word = (id, a, out = 0) => { const el = document.getElementById(id); el.style.opacity = a > 0 ? 1 - out : 0; el.style.transform = `scale(${lerp(0.5, 1, a)}) rotate(${(1 - a) * -7}deg)`; };
+const place = (x, y, press, spin) => { // y: the lowest point of the ball
+  squash.position.set(x, y, 0);
+  squash.scale.set(1 + press * 0.32, 1 - press * 0.42, 1 + press * 0.32);
+  ball.position.y = 0.62;
+  ball.rotation.set(0.35, 0.5, spin);
+};
+const thump = (t, when) => (t < when ? 0 : Math.exp(-(t - when) * 9) * Math.cos((t - when) * 26)); // 1 on impact, then it wobbles out
+
+function update(t) {
+  const shot = shotAt(SHOTS, t), s = shot.t, tall = camera.aspect < 1;
+  for (const name in sets) sets[name].visible = name === shot.name;
+  if (!stage.alpha) scene.background.set(COLOURS[shot.name]);
+  let aim = [0, 1.6], from = [0, 2.2, 10];
+
+  if (shot.name === 'drop') {
+    const hit = 0.5, press = thump(s, hit);
+    discs.forEach((d, i) => { const sink = 0.1 * press * (i + 1); d.position.y = 0.17 + i * 0.34 - sink; d.scale.set(1 + press * 0.05 * (i + 1), 1 - press * 0.22, 1 + press * 0.05 * (i + 1)); d.rotation.y = s; });
+    const top = 1.02 - 0.3 * Math.max(0, press);
+    if (s < hit) place(0, lerp(7.5, 1.02, (s / hit) ** 2), -0.35 * (s / hit), s * 3);
+    else if (s < 1.35) { const k = (s - hit) / 0.85; place(0, k < 0.02 ? top : arc(k, 1.02, 1.02, 2.3), k < 0.12 ? 1 - k / 0.12 : -0.12 * Math.abs(1 - 2 * k), 1.5 + k * Math.PI); }
+    else { const k = (s - 1.35) / 0.55; place(lerp(0, 4.6, k), arc(k, 1.02, 2.2, 3.2), k < 0.15 ? 0.8 * (1 - k / 0.15) : -0.15, 4.64 - k * 4); } // off to the next shot
+    word('one', seg(s, hit, 0.4, ease.outBack));
+    from = [lerp(-1.6, -0.6, shot.p), 2.6, lerp(10.6, 9.6, shot.p)];
+    aim = [tall ? 0 : -2.3, 1.75];
+    from[0] += aim[0];
+  } else word('one', 0);
+
+  if (shot.name === 'steps') {
+    columns.forEach((c, i) => { const h = Math.max(0.001, seg(s, i * 0.3 - 0.12, 0.32, ease.outBack)); c.scale.y = h; c.position.y = (STEPS[i][1] * h) / 2 - 0.09 * Math.max(0, thump(s, 0.22 + i * 0.42)); });
+    const hop = (s - 0.22) / 0.42, i = Math.floor(hop), k = hop - i;
+    if (hop < 0) place(lerp(-5.2, STEPS[0][0], (hop * 0.42 + 0.22) / 0.22), lerp(2.4, STEPS[0][1], ((hop * 0.42 + 0.22) / 0.22) ** 2), -0.15, 2);
+    else if (i < 3) place(lerp(STEPS[i][0], STEPS[i + 1][0], k), arc(k, STEPS[i][1], STEPS[i + 1][1], STEPS[i + 1][1] + 0.75), k < 0.16 ? 0.8 * (1 - k / 0.16) : -0.1, 2 - (i + k) * Math.PI / 2);
+    else place(STEPS[3][0], STEPS[3][1], 0.8 * thump(s, 0.22 + 3 * 0.42), 2 - 1.5 * Math.PI);
+    word('two', seg(s, 0.22, 0.4, ease.outBack));
+    from = [lerp(3.4, 1.2, shot.p), 3.4, 12.2];
+    aim = [0.2, 2.35];
+  } else word('two', 0);
+
+  if (shot.name === 'name') {
+    const hit = 0.34;
+    for (const { m, x, y, i } of SHAPES) {
+      const k = stagger(s, i, hit, 0.05, 0.7, ease.outBack), narrow = tall ? 0.46 : 1;
+      m.position.set(x * k * narrow, y + Math.sin(Math.PI * Math.min(1, k)) * 1.4 + 0.07 * Math.sin(s * 3 + i), (tall ? (i % 2 ? 0.9 : -1.1) : -0.3 * (i % 2)));
+      m.scale.setScalar(Math.max(0.001, Math.min(1.1, k)));
+      m.rotation.set(0.5 + s * 0.5 + i, s * 0.8 + i * 2, 0.2);
+    }
+    const k = Math.min(1, s / hit);
+    place(0, s < hit ? lerp(6, 0, k * k) : 0, s < hit ? -0.3 * k : 0.9 * thump(s, hit), 0.4 + s * 0.25);
+    word('title', seg(s, hit + 0.12, 0.45, ease.outBack));
+    from = [lerp(-0.8, 0.6, shot.p), 2.3, lerp(10.8, 10.2, shot.p)];
+    aim = [0, 1.95];
+  } else word('title', 0);
+
+  const far = tall ? (shot.name === 'steps' ? 2.1 : 1.6) : 1;
+  camera.position.set(from[0], from[1], from[2] * far);
+  camera.lookAt(aim[0], aim[1] + (tall ? 0.7 : 0), 0);
+}
+installTimeline({ duration: DURATION, update, render: stage.render });
+</script>
+</body>
+</html>
