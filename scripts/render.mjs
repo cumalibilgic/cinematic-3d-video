@@ -16,6 +16,7 @@
  *   node render.mjs --list-sounds                         list the built-in sounds for --sfx and their default lengths
  *   node render.mjs --hello "Ada"                         make a first video with this name in it (hello.mp4, 5 s)
  *   node render.mjs --init my-video                       copy the starter scene into a new folder
+ *   node render.mjs --init my-video --look dark-studio    start from a ready-made look: dark-studio, bright-minimal or bold-pop
  *   node render.mjs --init my-video --example pulse       start from one of the examples instead (see examples/)
  *   node render.mjs scene.html --check                    verify scene contract and WebGL without rendering
  *   node render.mjs scene.html --out video.mp4 [options]      render a video
@@ -93,7 +94,7 @@ import os from 'node:os';
 import { once } from 'node:events';
 import { die, placedElsewhere, placeVideo, withTimeout } from './lib/util.mjs';
 import { parseArgs, parseNumberOpt, parseSizeOpt, stillName } from './lib/cli.mjs';
-import { exampleHints, initProject, nextSteps } from './lib/init.mjs';
+import { initProject, nextSteps, sceneHints } from './lib/init.mjs';
 import { helloOptions, helloDone } from './lib/hello.mjs';
 import { startServer } from './lib/server.mjs';
 import { createPreview, PREVIEW_PATH } from './lib/preview.mjs';
@@ -130,10 +131,11 @@ async function main() {
   }
   if (o.init !== undefined && !o.help) {
     if (scene) die(`--init makes a new folder and takes no scene (got "${scene}"); put a folder name with spaces in quotes`);
-    const made = initProject(o.init, o.example);
-    console.log(nextSteps(made, undefined, o.example === undefined ? {} : exampleHints(o.example)));
+    const made = initProject(o.init, o);
+    console.log(nextSteps(made, undefined, o.example === undefined && o.look === undefined ? {} : sceneHints(o)));
     return;
   }
+  if (o.look !== undefined && !o.help) die('--look goes with --init: --init my-video --look dark-studio');
   if (o.example !== undefined && !o.help) die('--example goes with --init: --init my-video --example pulse');
   const fromFrames = o['from-frames'] !== undefined;
   if (!o.help && !scene && !fromFrames) die('no scene file given. Usage: node render.mjs <scene.html> [options] (--help lists all options)');

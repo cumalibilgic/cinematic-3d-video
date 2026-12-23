@@ -1,0 +1,12 @@
+[
+  { "sound": "hit", "at": 0.5, "db": -3 },
+  { "sound": "pop", "at": 1.35, "db": -4 },
+  { "sound": "whoosh", "at": 1.55, "dur": 0.6, "db": -7 },
+  { "sound": "pop", "at": 2.12, "db": -3 },
+  { "sound": "pop", "at": 2.54, "db": -3 },
+  { "sound": "pop", "at": 2.96, "db": -3 },
+  { "sound": "pop", "at": 3.38, "db": -3 },
+  { "sound": "whoosh", "at": 3.75, "dur": 0.6, "db": -7 },
+  { "sound": "hit", "at": 4.34, "db": -1 },
+  { "sound": "ping", "at": 4.5, "db": -7 }
+]

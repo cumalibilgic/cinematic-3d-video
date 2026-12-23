@@ -133,6 +133,20 @@ Bir örneği kendi videona çevirmek için ondan yeni bir klasör başlat; gerek
 node scripts\render.mjs --init my-video --example pulse
 ```
 
+Ya da kendi nesnesi, hareketi ve sesleri olan hazır bir görünümle başla:
+
+```powershell
+node scripts\render.mjs --init my-video --look dark-studio
+```
+
+| Görünüm | Ne gösterir | Neye uygun |
+|---|---|---|
+| `dark-studio` | Parlak koyu zeminde kamera objektifi, tek ve yavaş kamera hareketi (10 sn) | Saat, kozmetik, elektronik |
+| `bright-minimal` | Ekranını kendi kuran telefon, sonra öne çıkan kartlar (8 sn) | Uygulama, finans, sağlık, eğitim |
+| `bold-pop` | Zıplayan top, üç sert kesme, her kesmede yeni renk (7 sn) | Reels, kampanya, genç markalar |
+
+Komut, sırada ne çalıştıracağını yazar. Sesler `cues.json` dosyasındadır; sessiz video için `--sfx` seçeneğini yazma.
+
 ## Altyazı
 
 Sosyal medyada videoların çoğu sessiz izlenir. Sahnenin yanına bir SRT ya da WebVTT dosyası koy ve videonun içine yazdır:

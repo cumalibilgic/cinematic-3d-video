@@ -133,6 +133,20 @@ To make one your own, start a new folder from it, with everything it needs insid
 node scripts/render.mjs --init my-video --example pulse
 ```
 
+Or start from a ready-made look, with its own object, motion and sounds:
+
+```bash
+node scripts/render.mjs --init my-video --look dark-studio
+```
+
+| Look | What it shows | Good for |
+|---|---|---|
+| `dark-studio` | A camera lens on a polished dark floor, one slow camera move (10 s) | Watches, cosmetics, electronics |
+| `bright-minimal` | A phone that builds its own screen, then cards lift off it (8 s) | Apps, finance, health, education |
+| `bold-pop` | A bouncing ball, three hard cuts, a new colour at each (7 s) | Reels, sales, young brands |
+
+The command prints what to run next. The sounds are in `cues.json`; leave `--sfx` out for a silent video.
+
 ## Captions
 
 Most social videos are watched without sound. Put an SRT or WebVTT file next to the scene and draw it into the video:

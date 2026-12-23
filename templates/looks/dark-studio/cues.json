@@ -1,0 +1,5 @@
+[
+  { "sound": "drone", "at": 0, "dur": 10, "db": -1 },
+  { "sound": "whoosh", "at": 4.4, "dur": 2.2, "db": -3 },
+  { "sound": "chime", "at": 6.7, "db": 3 }
+]
