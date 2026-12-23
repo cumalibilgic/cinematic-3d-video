@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example: podcast clip with captions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #2b0f1c; overflow: hidden; }
+  canvas { display: block; }
+  #show { position: absolute; left: 8vw; right: 8vw; top: 12vh; display: flex; align-items: center; gap: 2.4vmin; color: #ffeedd; font: 700 3.6vmin/1.25 Inter, sans-serif; }
+  #show i { flex: none; width: 10vmin; height: 10vmin; border-radius: 2.4vmin; background: #ff9d42; color: #2b0f1c; display: grid; place-items: center; font: 700 6vmin/1 Inter, sans-serif; }
+  #show small { display: block; font-weight: 400; font-size: .8em; color: #e2b9a8; }
+  #bar { position: absolute; left: 8vw; right: 8vw; bottom: 16.5vh; height: .7vmin; border-radius: 1vmin; background: rgba(255, 238, 221, .22); }
+  #bar b { display: block; height: 100%; width: 100%; border-radius: inherit; background: #ff9d42; transform-origin: 0 0; }
+  #end { position: absolute; left: 8vw; right: 8vw; bottom: 22vh; text-align: center; color: #ffeedd; font: 700 7.4vmin/1.12 Inter, sans-serif; letter-spacing: -.02em; opacity: 0; }
+  @media (min-aspect-ratio: 1/1) { #show { top: 8vh; } #bar { bottom: 8vh; } #end { bottom: 14vh; } }
+</style>
+<link rel="stylesheet" href="../../templates/starter/fonts/fonts.css">
+<script type="importmap">
+{ "imports": {
+    "three": "../../templates/starter/vendor/three/build/three.module.min.js",
+    "three/addons/": "../../templates/starter/vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="show"><i>D</i><div>Day Four<small>Episode 12: Small habits</small></div></div>
+<div id="bar"><b></b></div>
+<div id="end">Hear the full episode</div>
+<script type="module">
+// Rendered from the repository root so it can share the starter's lib/ (see the command below). To use it elsewhere,
+// copy templates/starter/, replace its index.html with this file and change every ../../templates/starter/ to ./
+//   node scripts/render.mjs examples/podcast-clip/index.html --root . --size vertical --audio episode.mp3 --audio-start 95 --out clip.mp4
+// A podcast clip for Reels and Shorts: a microphone, a sound wave that follows the voice (--audio) and captions with the
+// word being said. Put your captions in captions.srt, counted from the start of the clip. Without --audio the wave follows the captions.
+import { THREE, createStage, installTimeline, ease, seg, keys, noise, audio } from '../../templates/starter/lib/stage.js';
+import { captionAt, installCaptions, parseCaptions } from '../../templates/starter/lib/captions.js';
+
+const cues = parseCaptions(await (await fetch('./captions.srt')).text());
+const SPOKEN = cues.at(-1).end;       // the clip is as long as its captions...
+const DURATION = Math.ceil(SPOKEN * 10) / 10 + 2.2; // ...and an end line
+const stage = createStage({ background: 0x2b0f1c, fov: 30, envIntensity: 0.5, bloom: { strength: 0.2, radius: 0.5, threshold: 1.1 } });
+const { scene, camera, renderer } = stage;
+
+// ---- the microphone ---------------------------------------------------------------------------------------
+const mic = new THREE.Group();
+const metal = new THREE.MeshPhysicalMaterial({ color: 0xffb36b, metalness: 1, roughness: 0.28 });
+const dark = new THREE.MeshPhysicalMaterial({ color: 0x3a2029, metalness: 0.5, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+const add = (geo, mat, y = 0, parent = mic) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; parent.add(m); return m; };
+// the grille: a woven wire texture with holes, over a dark capsule
+const weave = document.createElement('canvas');
+weave.width = weave.height = 64;
+const g = weave.getContext('2d');
+g.lineWidth = 15; g.strokeStyle = '#fff';
+for (const o of [-64, 0, 64]) { g.beginPath(); g.moveTo(o, 0); g.lineTo(o + 64, 64); g.moveTo(o + 64, 0); g.lineTo(o, 64); g.stroke(); }
+const holes = new THREE.CanvasTexture(weave);
+holes.wrapS = holes.wrapT = THREE.RepeatWrapping;
+holes.repeat.set(44, 23);
+holes.anisotropy = 8;
+const wire = new THREE.MeshStandardMaterial({ color: 0xffd9b0, metalness: 1, roughness: 0.32, alphaMap: holes, alphaTest: 0.45, side: THREE.DoubleSide });
+const profile = []; // evenly spaced points, so the weave is not stretched
+for (let i = 0; i < 26; i++) profile.push(new THREE.Vector2(0.62, 0.1 + (i / 26) * 1.05));
+for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI / 2; profile.push(new THREE.Vector2(0.62 * Math.cos(a), 1.15 + 0.62 * Math.sin(a))); }
+add(new THREE.LatheGeometry(profile, 96), wire);
+add(new THREE.CapsuleGeometry(0.42, 0.7, 16, 48), new THREE.MeshStandardMaterial({ color: 0x1c0a12, roughness: 0.8 }), 0.8);
+add(new THREE.CylinderGeometry(0.66, 0.66, 0.14, 96), metal, 0.08);
+add(new THREE.CylinderGeometry(0.62, 0.56, 1.5, 96), dark, -0.74);
+add(new THREE.CylinderGeometry(0.57, 0.5, 0.12, 96), metal, -1.55);
+const lamp = add(new THREE.SphereGeometry(0.055, 24, 16), new THREE.MeshBasicMaterial({ color: 0xff5a3c }), -0.45);
+lamp.position.z = 0.6;
+// the holder: a ring on a post
+const ring = add(new THREE.TorusGeometry(0.86, 0.06, 20, 96), metal, -0.35);
+ring.rotation.x = Math.PI / 2;
+for (let i = 0; i < 4; i++) {
+  const a = Math.PI / 4 + (i * Math.PI) / 2, strut = add(new THREE.CylinderGeometry(0.018, 0.018, 0.3, 12), dark, -0.35);
+  strut.position.set(Math.cos(a) * 0.73, -0.35, Math.sin(a) * 0.73);
+  strut.rotation.set(0, -a, Math.PI / 2, 'YXZ');
+}
+add(new THREE.CylinderGeometry(0.07, 0.07, 9, 24), dark, -4.85).position.z = -0.86;
+scene.add(mic);
+
+// ---- the sound wave: the newest sound in the middle, older sound further out --------------------------------
+const BARS = 41, bars = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.055, 1, 6, 16), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }), BARS);
+const warm = new THREE.Color(0xffa64d), rose = new THREE.Color(0xc23a5e), dummy = new THREE.Object3D();
+for (let i = 0; i < BARS; i++) bars.setColorAt(i, new THREE.Color().copy(warm).lerp(rose, Math.abs(i - 20) / 20));
+bars.frustumCulled = false;
+scene.add(bars);
+const loudness = (t) => {
+  if (window.__audio) return Math.min(1, audio(t).rms * 1.15);
+  const cue = captionAt(cues, t); // no --audio: a voice-like wave while there is a caption
+  return cue ? Math.min(1, 0.35 + 0.65 * Math.abs(noise(t * 7, 4))) * seg(t, cues[cue.index].start, 0.12) : 0;
+};
+
+// a soft light on the wall behind the microphone
+const spot = document.createElement('canvas');
+spot.width = spot.height = 256;
+const h = spot.getContext('2d'), fade = h.createRadialGradient(128, 128, 0, 128, 128, 128);
+for (const [at, a] of [[0, 0.85], [0.4, 0.42], [0.75, 0.09], [1, 0]]) fade.addColorStop(at, `rgba(160,52,62,${a})`);
+h.fillStyle = fade; h.fillRect(0, 0, 256, 256);
+const glowMap = new THREE.CanvasTexture(spot);
+glowMap.colorSpace = THREE.SRGBColorSpace;
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(15, 15), new THREE.MeshBasicMaterial({ map: glowMap, transparent: true, depthWrite: false }));
+wall.position.set(0, 0.6, -4);
+if (!stage.alpha) scene.add(wall);
+
+const key = new THREE.DirectionalLight(0xffe2c4, 2.6), rim = new THREE.PointLight(0xff5f7a, 60), side = new THREE.PointLight(0xffb066, 40);
+key.position.set(-3, 5, 6);
+rim.position.set(3.5, 2.5, -2.5);
+side.position.set(-4, 0.5, -1.5);
+scene.add(key, rim, side, new THREE.HemisphereLight(0xffd9c2, 0x3a1220, 0.7));
+
+const landscape = innerWidth > innerHeight;
+const captions = installCaptions(cues, { words: true, accent: '#ffb45e', size: landscape ? 6 : 7.6, bottom: landscape ? 13 : 21 });
+captions.element.firstChild.style.background = 'rgba(30,8,18,.78)';
+const fill = document.querySelector('#bar b'), endEl = document.getElementById('end');
+
+function update(t) {
+  const tall = camera.aspect < 1, now = loudness(t), enter = seg(t, 0, 1.1, ease.outExpo), out = seg(t, SPOKEN + 0.1, 0.7, ease.inOutCubic);
+  mic.position.y = 0.35 - 5 * (1 - enter);
+  mic.rotation.set(0.1, -0.5 + t * 0.07, 0.03 * Math.sin(t * 0.9));
+  lamp.material.color.setRGB(1 + 1.6 * now, 0.25 + 0.3 * now, 0.15);
+
+  const gap = tall ? 0.15 : 0.25;
+  for (let i = 0; i < BARS; i++) {
+    const far = Math.abs(i - 20), on = seg(t, 0.25 + far * 0.02, 0.5, ease.outBack);
+    // steps of 1/30 s: about a second of speech is on screen; neighbours differ a little, like a real wave
+    const level = t - far / 30 < 0 ? 0 : loudness(t - far / 30) * (0.62 + 0.38 * noise(far * 1.7 + 3, 9)) * (1 - far / 30);
+    dummy.position.set((i - 20) * gap, 0.55, -1.3);
+    dummy.scale.set(1, Math.max(0.001, on * (0.12 + 2.3 * level * (1 - 0.8 * out))), 1);
+    dummy.updateMatrix();
+    bars.setMatrixAt(i, dummy.matrix);
+  }
+  bars.instanceMatrix.needsUpdate = true;
+  wall.material.opacity = 0.75 + 0.25 * now;
+
+  const [x, dist] = keys([[0, [0.9, 9.4]], [SPOKEN, [-0.7, 8.6]], [DURATION, [-0.4, 9.2]]], t, ease.inOutSine);
+  camera.position.set(x, 0.9, dist * (tall ? 1.5 : 1.16));
+  camera.lookAt(0, tall ? 0.05 : -0.25, 0);
+
+  captions.update(t);
+  fill.style.transform = `scaleX(${Math.min(1, t / SPOKEN)})`;
+  const a = seg(t, SPOKEN + 0.25, 0.6, ease.outCubic);
+  endEl.style.opacity = a;
+  endEl.style.transform = `translateY(${(1 - a) * 3}vh)`;
+  renderer.toneMappingExposure = 1.05;
+}
+
+installTimeline({ duration: DURATION, update, render: stage.render });
+</script>
+</body>
+</html>

@@ -125,6 +125,8 @@ node scripts/render.mjs examples/vertical-social/index.html --root . --size vert
 | [`3d-title`](../examples/3d-title) | A 3D title built from cubes, checked by `--qa` like page text |
 | [`data-bars`](../examples/data-bars) | Bars and counters that grow, with labels that follow the 3D bars |
 | [`vertical-social`](../examples/vertical-social) | A 1080x1920 product ad ending on a call-to-action card |
+| [`app-promo`](../examples/app-promo) | An app promo made from three screenshots, one sentence per screen |
+| [`podcast-clip`](../examples/podcast-clip) | A microphone, a wave that follows the voice (`--audio`) and captions from `captions.srt` |
 | [`audio-reactive`](../examples/audio-reactive) | A stage that pulses with `--audio`, and still moves without it |
 
 To make one your own, start a new folder from it, with everything it needs inside:

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Example: app promo from screenshots</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; background: #f3efe2; overflow: hidden; }
+  canvas { display: block; }
+  .line { position: absolute; top: 50%; width: 38vw; color: #1d2b24; opacity: 0; font: 700 min(10vh, 5.6vw)/1.04 Inter, sans-serif; letter-spacing: -.03em; }
+  .line small { display: block; margin-top: 2.4vh; font-weight: 400; font-size: .36em; line-height: 1.35; letter-spacing: 0; color: #4c5b53; }
+  .left { left: 8vw; } .right { right: 6vw; }
+  @media (max-aspect-ratio: 1/1) { .line { top: 11vh; left: 8vw; right: 8vw; width: auto; text-align: center; font-size: 10vw; } .line small { margin-top: 1.4vh; } }
+</style>
+<link rel="stylesheet" href="../../templates/starter/fonts/fonts.css">
+<script type="importmap">
+{ "imports": {
+    "three": "../../templates/starter/vendor/three/build/three.module.min.js",
+    "three/addons/": "../../templates/starter/vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="line left">Know when to&nbsp;water<small>One list, sorted by thirst.</small></div>
+<div class="line right">Watch them grow<small>Every new leaf, on one chart.</small></div>
+<div class="line left">Find the best&nbsp;light<small>Point your phone at the room.</small></div>
+<div class="line left">Sprig<small>Happy plants. Free on your phone.</small></div>
+<script type="module">
+// Rendered from the repository root so it can share the starter's lib/ (see the command below). To use it elsewhere,
+// copy templates/starter/, replace its index.html with this file and change every ../../templates/starter/ to ./
+//   node scripts/render.mjs examples/app-promo/index.html --root . --out app-promo.mp4
+// An app promo made from screenshots: one screen and one sentence per shot, then all of them together. Replace the three
+// PNG files next to this page (Sprig is made up), SCREENS' `focus` and the sentences. Works in landscape and portrait.
+import { THREE, createStage, installTimeline, loadPicture, ease, seg, shotAt, lerp } from '../../templates/starter/lib/stage.js';
+
+const SHOTS = [['today', 2.6], ['plant', 2.6], ['light', 2.6], ['all', 3.2]];
+const DURATION = SHOTS.reduce((sum, [, s]) => sum + s, 0);
+// side: where the phone stands in landscape; focus: the height on the screen (-1 bottom, 1 top) the camera moves towards
+const SCREENS = [
+  { file: './today.png', side: 1, focus: 0.35, back: 0xf3efe2 },
+  { file: './plant.png', side: -1, focus: -0.3, back: 0xd9e8d3 },
+  { file: './light.png', side: 1, focus: 0.1, back: 0xffe3a6 },
+];
+const END = 0xf3efe2;
+
+const stage = createStage({ background: END, fov: 30, envIntensity: 0.35, bloom: null });
+const { scene, camera, renderer } = stage;
+renderer.toneMapping = THREE.NoToneMapping; // no film look: the screenshots and the brand colours come out as they are
+
+const SCREEN_H = 4.5;
+const rounded = (w, h, r) => {
+  const s = new THREE.Shape(), x = w / 2, y = h / 2;
+  s.absarc(x - r, y - r, r, 0, Math.PI / 2); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI);
+  s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5); s.absarc(x - r, -y + r, r, Math.PI * 1.5, Math.PI * 2);
+  return s;
+};
+async function makePhone(file) {
+  const phone = new THREE.Group();
+  const picture = await loadPicture(file, { height: SCREEN_H, radius: 0.12, white: 1 });
+  const w = picture.geometry.parameters.width;
+  const body = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(rounded(w + 0.2, SCREEN_H + 0.2, 0.36), { depth: 0.2, bevelThickness: 0.04, bevelSize: 0.04, bevelOffset: -0.04, bevelSegments: 6, curveSegments: 32 }),
+    new THREE.MeshPhysicalMaterial({ color: 0x1b211e, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
+  body.position.z = -0.245;
+  body.castShadow = true;
+  const camDot = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.3, 8, 24), new THREE.MeshBasicMaterial({ color: 0x1b211e }));
+  camDot.rotation.z = Math.PI / 2;
+  camDot.scale.z = 0.1;
+  camDot.position.set(0, SCREEN_H / 2 - 0.17, 0.012);
+  phone.add(body, picture, camDot);
+  scene.add(phone);
+  return phone;
+}
+const phones = await Promise.all(SCREENS.map((s) => makePhone(s.file)));
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xf0e6d0, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.4);
+key.position.set(-4, 6, 8);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 10;
+key.shadow.bias = -0.0005;
+Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 26 });
+scene.add(key);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({ color: 0x2b2410, opacity: 0.16 }));
+wall.position.z = -1.8;
+wall.receiveShadow = true;
+if (!stage.alpha) scene.add(wall);
+
+const lines = [...document.querySelectorAll('.line')];
+const colour = new THREE.Color(), next = new THREE.Color();
+
+function update(t) {
+  const shot = shotAt(SHOTS, t), s = shot.t, n = SHOTS.findIndex(([name]) => name === shot.name), tall = camera.aspect < 1;
+  const last = n === SHOTS.length - 1, screen = SCREENS[n];
+  phones.forEach((phone, i) => { phone.visible = last || i === n; });
+
+  if (last) {
+    // all three, one behind the other, landing one after another
+    phones.forEach((phone, i) => {
+      const k = seg(s, 0.05 + i * 0.14, 0.9, ease.outBack), spread = tall ? 1.35 : 1.75;
+      phone.position.set((tall ? 0 : 2.3) + (i - 1) * spread, (tall ? -1.3 : 0) - 6 * (1 - k) - (i === 1 ? 0 : 0.25) + 0.05 * Math.sin(s * 1.6 + i), i === 1 ? 0.7 : -0.35);
+      phone.rotation.set(0, (1 - i) * 0.32 + 0.06 * Math.sin(s * 0.8), 0);
+    });
+    camera.position.set(0.25 * s, 0.1, (tall ? 19 : 13.2) - 0.25 * s);
+    camera.lookAt(0, 0, 0);
+  } else {
+    // one phone: it swings in from its side, then the camera moves towards the part the sentence is about
+    const enter = seg(s, 0, 0.75, ease.outExpo), push = seg(s, 0.5, 2.1, ease.inOutSine), x = tall ? 0 : screen.side * 2.05;
+    phones[n].position.set(x + screen.side * 4 * (1 - enter), (tall ? -1.0 : 0) + 0.04 * Math.sin(s * 1.7), 0);
+    phones[n].rotation.set(0.02, -screen.side * (0.12 + 0.9 * (1 - enter) + 0.14 * (1 - push)), 0);
+    const aim = screen.focus * push;
+    camera.position.set(0, aim * 0.8, lerp(tall ? 15.6 : 11.4, tall ? 14.4 : 10.1, push));
+    camera.lookAt(0, aim * (tall ? 0.3 : 0.8), 0);
+  }
+
+  if (!stage.alpha) scene.background.copy(colour.set(last ? END : screen.back)).lerp(next.set(0xffffff), 0.12 * (1 - seg(s, 0, 0.5)));
+  lines.forEach((el, i) => {
+    const a = i === n ? seg(s, last ? 0.5 : 0.18, 0.6, ease.outCubic) : 0;
+    el.style.opacity = a;
+    el.style.transform = `translate(${tall ? 0 : (1 - a) * (i === 1 ? 4 : -4)}vw, ${tall ? `${(1 - a) * 3}vh` : '-50%'})`;
+  });
+}
+
+installTimeline({ duration: DURATION, update, render: stage.render });
+</script>
+</body>
+</html>

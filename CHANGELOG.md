@@ -7,6 +7,8 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 ### Added
 - `--init my-video --look dark-studio` starts a new video from a ready-made look with its own object, motion and sounds:
   `dark-studio` (a camera lens), `bright-minimal` (a phone and cards) or `bold-pop` (a bouncing ball and hard cuts).
+- Two more examples: `app-promo` turns app screenshots into a promo, and `podcast-clip` shows a sound wave that follows the voice
+  with captions from an SRT file. `--init --example` now also copies an example's own pictures and captions.
 
 ## [0.14.0] - 2026-12-22
 

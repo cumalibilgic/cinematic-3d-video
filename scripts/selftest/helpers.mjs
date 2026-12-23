@@ -15,7 +15,7 @@ const smoke = path.join(root, 'templates', 'smoke-test.html');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'c3v-selftest-'));
 const SIZE = ['--width', '320', '--height', '180'];
 // Every scene in examples/: each is rendered offline, copied into the starter, and with --alpha below.
-const EXAMPLES = ['title-reveal', 'product-turntable', 'fly-through', 'audio-reactive', 'vertical-social', 'kinetic-type', '3d-title', 'data-bars', 'pulse'];
+const EXAMPLES = ['title-reveal', 'product-turntable', 'fly-through', 'audio-reactive', 'vertical-social', 'kinetic-type', '3d-title', 'data-bars', 'pulse', 'app-promo', 'podcast-clip'];
 
 // How long one renderer or eval call may take; SELFTEST_TIMEOUT (seconds) raises it on slow machines.
 const timeout = (Number(process.env.SELFTEST_TIMEOUT) || 180) * 1000;
