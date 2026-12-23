@@ -254,6 +254,7 @@ test('an example copied into a copy of the starter renders without --root', () =
     const dir = path.join(tmp, `copied-${n}`);
     fs.cpSync(path.join(root, 'templates', 'starter'), dir, { recursive: true });
     const html = fs.readFileSync(path.join(root, 'examples', n, 'index.html'), 'utf8');
+    fs.cpSync(path.join(root, 'examples', n), dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), html.replaceAll('../../templates/starter/', './'));
     const d = path.join(tmp, `copied-${n}-stills`);
     const out = ok([path.join(dir, 'index.html'), '--stills', '3', '--out', d, '--cache-dir', fs.mkdtempSync(path.join(tmp, 'nocache-')), ...SIZE]);
@@ -274,6 +275,13 @@ test('the examples are transparent with --alpha --query alpha (no fog or floor)'
     for (let y = 0; y < 180; y += 4) for (let x = 0; x < 320; x += 4) { total++; clear += px(x, y)[3] === 0; }
     assert.ok(clear / total > 0.4, `${n}: only ${Math.round(100 * clear / total)}% of the frame is transparent`);
     assert.ok(clear / total < 0.98, `${n}: the subject is missing`);
+  }
+});
+
+test('the app-promo and podcast-clip examples pass --qa in portrait and landscape', () => {
+  for (const n of ['app-promo', 'podcast-clip']) for (const [w, h] of [[180, 320], [320, 180]]) {
+    const out = ok([path.join(root, 'examples', n, 'index.html'), '--root', root, '--out', path.join(tmp, `qa-${n}-${w}x${h}.mp4`), '--qa-strict', '--workers', 'auto', '--width', String(w), '--height', String(h)]);
+    assert.match(out, /^QA {2}no warnings/m, `${n} ${w}x${h}`);
   }
 });
 

@@ -95,8 +95,9 @@ test('init --example: the example with the starter around it, and commands that 
     const dir = path.join(tmp, 'examples', name), html = fs.readFileSync(initProject(dir, { example: name }), 'utf8');
     assert.ok(fs.existsSync(path.join(dir, 'lib', 'stage.js')));
     assert.doesNotMatch(html, /templates\/starter|repository root|render\.mjs|To use it elsewhere/, name);
+    assert.ok(!fs.existsSync(path.join(dir, 'preview.webp')), name);
     // Every file the page names is there, and apart from comments it is the example.
-    for (const [, file] of html.matchAll(/["'](\.\/[^"']+\.(?:js|css))["']/g)) assert.ok(fs.existsSync(path.join(dir, file)), `${name}: ${file}`);
+    for (const [, file] of html.matchAll(/["'](\.\/[^"']+\.(?:js|css|png|srt))["']/g)) assert.ok(fs.existsSync(path.join(dir, file)), `${name}: ${file}`);
     const code = (text) => text.replaceAll('../../templates/starter/', './').split(/\r?\n/).filter((l) => !l.startsWith('//')).join('\n');
     assert.equal(code(html), code(fs.readFileSync(path.join(root, 'examples', name, 'index.html'), 'utf8')), name);
   }

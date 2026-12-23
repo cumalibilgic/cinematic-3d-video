@@ -56,6 +56,10 @@ npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
     <td align="center"><a href="examples/kinetic-type"><img src="examples/kinetic-type/preview.webp" width="236" alt="Kinetic typography"></a><br><sub>Kinetic typography</sub></td>
     <td align="center"><a href="examples/data-bars"><img src="examples/data-bars/preview.webp" width="236" alt="Animated data"></a><br><sub>Animated data</sub></td>
   </tr>
+  <tr>
+    <td align="center"><a href="examples/app-promo"><img src="examples/app-promo/preview.webp" width="236" alt="App promo from screenshots"></a><br><sub>App promo from your screenshots</sub></td>
+    <td align="center"><a href="examples/podcast-clip"><img src="examples/podcast-clip/preview.webp" width="160" alt="Podcast clip with captions"></a><br><sub>Podcast clip with captions</sub></td>
+  </tr>
 </table>
 
 There is also [`audio-reactive`](examples/audio-reactive), a scene that pulses with your music, and

@@ -55,7 +55,11 @@ export function initProject(dir, { example, look } = {}) {
   if (!fs.existsSync(path.join(STARTER, 'index.html'))) die(`--init: the starter scene is missing (${STARTER}); install the skill again`);
   if (!path.relative(STARTER, to).startsWith('..') && !path.isAbsolute(path.relative(STARTER, to))) die('--init: pick a folder outside templates/starter');
   fs.cpSync(STARTER, to, { recursive: true });
-  if (page) fs.writeFileSync(path.join(to, 'index.html'), page);
+  if (page) {
+    // The example's own pictures and captions come along; its preview for the README does not.
+    fs.cpSync(path.join(EXAMPLES, example), to, { recursive: true, filter: (f) => path.basename(f) !== 'preview.webp' });
+    fs.writeFileSync(path.join(to, 'index.html'), page);
+  }
   if (lookDir) fs.cpSync(lookDir, to, { recursive: true });
   return path.join(to, 'index.html');
 }

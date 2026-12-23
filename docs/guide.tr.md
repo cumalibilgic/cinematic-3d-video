@@ -125,6 +125,8 @@ node scripts\render.mjs examples\vertical-social\index.html --root . --size vert
 | [`3d-title`](../examples/3d-title) | Küplerden kurulan 3D başlık; `--qa` onu sayfa yazısı gibi denetler |
 | [`data-bars`](../examples/data-bars) | Büyüyen çubuklar ve sayaçlar, 3D çubukları izleyen etiketler |
 | [`vertical-social`](../examples/vertical-social) | Harekete geçirici bir kartla biten 1080x1920 ürün reklamı |
+| [`app-promo`](../examples/app-promo) | Üç ekran görüntüsünden uygulama tanıtımı, her ekrana bir cümle |
+| [`podcast-clip`](../examples/podcast-clip) | Mikrofon, sesi izleyen dalga (`--audio`) ve `captions.srt` dosyasından altyazı |
 | [`audio-reactive`](../examples/audio-reactive) | `--audio` ile verilen müziğe göre atan sahne; müziksiz de hareket eder |
 
 Bir örneği kendi videona çevirmek için ondan yeni bir klasör başlat; gereken her şey klasörün içinde gelir:

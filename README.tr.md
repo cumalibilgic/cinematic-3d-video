@@ -56,6 +56,10 @@ npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
     <td align="center"><a href="examples/kinetic-type"><img src="examples/kinetic-type/preview.webp" width="236" alt="Kinetik tipografi"></a><br><sub>Kinetik tipografi</sub></td>
     <td align="center"><a href="examples/data-bars"><img src="examples/data-bars/preview.webp" width="236" alt="Veri animasyonu"></a><br><sub>Veri animasyonu</sub></td>
   </tr>
+  <tr>
+    <td align="center"><a href="examples/app-promo"><img src="examples/app-promo/preview.webp" width="236" alt="Ekran görüntülerinden uygulama tanıtımı"></a><br><sub>Ekran görüntülerinden uygulama tanıtımı</sub></td>
+    <td align="center"><a href="examples/podcast-clip"><img src="examples/podcast-clip/preview.webp" width="160" alt="Altyazılı podcast klibi"></a><br><sub>Altyazılı podcast klibi</sub></td>
+  </tr>
 </table>
 
 Bir de müziğine göre hareket eden [`audio-reactive`](examples/audio-reactive) sahnesi ve PULSE için beş çekimli başka
