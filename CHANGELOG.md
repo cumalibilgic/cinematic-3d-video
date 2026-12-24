@@ -4,6 +4,12 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-24
+
+A new video no longer has to start from the same scene: pick one of three ready-made looks, each with its own object, motion and
+sounds. Two new examples cover common jobs, an app promo made from screenshots and a podcast clip with captions. Existing scenes
+need no change.
+
 ### Added
 - `--init my-video --look dark-studio` starts a new video from a ready-made look with its own object, motion and sounds:
   `dark-studio` (a camera lens), `bright-minimal` (a phone and cards) or `bold-pop` (a bouncing ball and hard cuts).
@@ -603,7 +609,10 @@ First tagged release.
 - The Blender template no longer uses `use_nodes` on Blender 5 (deprecated, removed in 6.0) and enables only the
   devices of the chosen GPU backend.
 
-[Unreleased]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/cumalibilgic/cinematic-3d-video/compare/v0.9.0...v0.10.0
