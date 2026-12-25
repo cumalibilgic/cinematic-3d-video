@@ -59,11 +59,11 @@ npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
   <tr>
     <td align="center"><a href="examples/app-promo"><img src="examples/app-promo/preview.webp" width="236" alt="App promo from screenshots"></a><br><sub>App promo from your screenshots</sub></td>
     <td align="center"><a href="examples/podcast-clip"><img src="examples/podcast-clip/preview.webp" width="160" alt="Podcast clip with captions"></a><br><sub>Podcast clip with captions</sub></td>
+    <td align="center"><a href="examples/audio-reactive"><img src="examples/audio-reactive/preview.webp" width="236" alt="Stage that pulses with the music"></a><br><sub>Stage that pulses with your music</sub></td>
   </tr>
 </table>
 
-There is also [`audio-reactive`](examples/audio-reactive), a scene that pulses with your music, and
-[`pulse`](examples/pulse), another launch film for PULSE, with five shots.
+There is also [`pulse`](examples/pulse), another launch film for PULSE, with five shots.
 
 ## Install
 

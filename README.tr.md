@@ -59,11 +59,11 @@ npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
   <tr>
     <td align="center"><a href="examples/app-promo"><img src="examples/app-promo/preview.webp" width="236" alt="Ekran görüntülerinden uygulama tanıtımı"></a><br><sub>Ekran görüntülerinden uygulama tanıtımı</sub></td>
     <td align="center"><a href="examples/podcast-clip"><img src="examples/podcast-clip/preview.webp" width="160" alt="Altyazılı podcast klibi"></a><br><sub>Altyazılı podcast klibi</sub></td>
+    <td align="center"><a href="examples/audio-reactive"><img src="examples/audio-reactive/preview.webp" width="236" alt="Müzikle atan sahne"></a><br><sub>Müziğinle atan sahne</sub></td>
   </tr>
 </table>
 
-Bir de müziğine göre hareket eden [`audio-reactive`](examples/audio-reactive) sahnesi ve PULSE için beş çekimli başka
-bir lansman filmi olan [`pulse`](examples/pulse) var.
+Bir de PULSE için beş çekimli başka bir lansman filmi olan [`pulse`](examples/pulse) var.
 
 ## Kurulum
 

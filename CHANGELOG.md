@@ -4,6 +4,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Added
+- The READMEs show a moving preview of the `audio-reactive` example, rendered with music.
+
 ## [0.15.0] - 2026-12-24
 
 A new video no longer has to start from the same scene: pick one of three ready-made looks, each with its own object, motion and
