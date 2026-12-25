@@ -4,6 +4,10 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Fixed
+- `npx github:cumalibilgic/cinematic-3d-video --init my-video --example app-promo` (and `podcast-clip`) now brings the example's
+  pictures and captions. They were missing from what npx downloads, so the new scene stopped with an error.
+
 ## [0.15.0] - 2026-12-24
 
 A new video no longer has to start from the same scene: pick one of three ready-made looks, each with its own object, motion and

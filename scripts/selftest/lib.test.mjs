@@ -343,6 +343,19 @@ test('package.json has no dependencies, and npx finds the renderer', () => {
   assert.ok(fs.existsSync(new URL(`../../${p.bin['cinematic-3d-video']}`, import.meta.url)));
 });
 
+test('npx gets every file of the examples, except their README previews', () => {
+  const dir = path.join(tmp, 'package');
+  fs.cpSync(path.join(root, 'examples'), path.join(dir, 'examples'), { recursive: true });
+  const p = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ ...p, version: '0.0.0' })); // npm pack wants a version, npx from GitHub does not
+  const r = spawnSync('npm pack --dry-run --json --offline', { cwd: dir, encoding: 'utf8', shell: true }); // npm is a .cmd file on Windows
+  assert.equal(r.status, 0, r.stderr);
+  const packed = JSON.parse(r.stdout)[0].files.map((f) => f.path).filter((f) => f.startsWith('examples/'));
+  const files = fs.readdirSync(path.join(dir, 'examples'), { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+    .map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join('/'));
+  assert.deepEqual(packed.sort(), files.filter((f) => !f.endsWith('/preview.webp')).sort());
+});
+
 test('cache: round-trips entries and removes corrupt metadata and body', async () => {
   const { readCacheEntry, writeCacheEntry } = await import('../lib/cache.mjs');
   const dir = path.join(tmp, 'cache');
