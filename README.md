@@ -22,7 +22,7 @@
 
 ## Quick start
 
-**1.** Install the skill inside Claude Code (it also needs [Node.js, ffmpeg and Chrome or Edge](#install)):
+**1.** Install the skill inside Claude Code (it also needs [Node.js, git, ffmpeg and Chrome or Edge](#install)):
 
 ```
 /plugin install cinematic-3d-video --marketplace cumalibilgic/cinematic-3d-video
@@ -38,6 +38,15 @@ Want to see it work first? With the tools below installed, this makes a five-sec
 
 ```bash
 npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
+It is saved as `hello.mp4` in the current folder. If npx asks whether to install the package, answer `y`.
+
+To start a scene of your own, pick a ready-made look: `dark-studio`, `bright-minimal` or `bold-pop`
+([what they look like](docs/guide.md#render-the-examples)). This makes the folder `my-video` and prints the commands that preview and render it:
+
+```bash
+npx github:cumalibilgic/cinematic-3d-video --init my-video --look dark-studio
 ```
 
 ## Examples
@@ -69,14 +78,24 @@ There is also [`audio-reactive`](examples/audio-reactive), a scene that pulses w
 
 The plugin command in [Quick start](#quick-start) is the recommended way. You also need these tools on your computer:
 
-| Tool | Windows | macOS |
-|---|---|---|
-| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
-| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` |
-| Chrome or Edge | Edge is already there | `brew install --cask google-chrome` |
-| Blender 4.x or 5.x (optional, for photoreal work) | `winget install BlenderFoundation.Blender` | [blender.org](https://www.blender.org/download/) |
+| Tool | Windows | macOS ([Homebrew](https://brew.sh)) | Linux (Debian, Ubuntu) |
+|---|---|---|---|
+| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) |
+| git | `winget install Git.Git` | `brew install git` | `sudo apt install git` |
+| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` |
+| Chrome or Edge | Edge is already there | `brew install --cask google-chrome` | [google.com/chrome](https://www.google.com/chrome/) |
+| Blender 4.x or 5.x (optional, for photoreal work) | `winget install BlenderFoundation.Blender` | [blender.org](https://www.blender.org/download/) | [blender.org](https://www.blender.org/download/) |
 
-Open a new terminal afterwards. A GPU is not required, but it makes rendering much faster.
+Open a new terminal afterwards, and restart Claude Code so it sees the new tools. On Linux, the Node.js of your distribution can be
+older than 22. A GPU is not required, but it makes rendering much faster.
+
+To check that everything is there:
+
+```bash
+npx github:cumalibilgic/cinematic-3d-video --doctor
+```
+
+It marks what is missing and says how to install it. Without git, this command and the plugin command both stop with an error.
 
 <details>
 <summary><b>Update the plugin, or install it on an older Claude Code</b></summary>

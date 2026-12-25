@@ -22,7 +22,7 @@
 
 ## Hızlı başlangıç
 
-**1.** Skill'i Claude Code'un içinde kur ([Node.js, ffmpeg ve Chrome ya da Edge](#kurulum) de gerekir):
+**1.** Skill'i Claude Code'un içinde kur ([Node.js, git, ffmpeg ve Chrome ya da Edge](#kurulum) de gerekir):
 
 ```
 /plugin install cinematic-3d-video --marketplace cumalibilgic/cinematic-3d-video
@@ -38,6 +38,15 @@
 
 ```bash
 npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
+Video, bulunduğun klasöre `hello.mp4` adıyla kaydedilir. npx paketi kurmak için onay isterse `y` yaz.
+
+Kendi sahnene başlamak için hazır bir görünüm seç: `dark-studio`, `bright-minimal` ya da `bold-pop`
+([neye benziyorlar](docs/guide.tr.md#örnekleri-render-etme)). Bu komut `my-video` klasörünü oluşturur, önizleme ve render komutlarını yazar:
+
+```bash
+npx github:cumalibilgic/cinematic-3d-video --init my-video --look dark-studio
 ```
 
 ## Örnekler
@@ -69,14 +78,24 @@ bir lansman filmi olan [`pulse`](examples/pulse) var.
 
 Önerilen yol, [Hızlı başlangıç](#hızlı-başlangıç) bölümündeki plugin komutu. Bilgisayarında şu araçlar da olmalı:
 
-| Araç | Windows | macOS |
-|---|---|---|
-| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
-| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` |
-| Chrome ya da Edge | Edge zaten kurulu | `brew install --cask google-chrome` |
-| Blender 4.x ya da 5.x (isteğe bağlı, fotogerçekçi işler için) | `winget install BlenderFoundation.Blender` | [blender.org](https://www.blender.org/download/) |
+| Araç | Windows | macOS ([Homebrew](https://brew.sh)) | Linux (Debian, Ubuntu) |
+|---|---|---|---|
+| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) |
+| git | `winget install Git.Git` | `brew install git` | `sudo apt install git` |
+| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` |
+| Chrome ya da Edge | Edge zaten kurulu | `brew install --cask google-chrome` | [google.com/chrome](https://www.google.com/chrome/) |
+| Blender 4.x ya da 5.x (isteğe bağlı, fotogerçekçi işler için) | `winget install BlenderFoundation.Blender` | [blender.org](https://www.blender.org/download/) | [blender.org](https://www.blender.org/download/) |
 
-Kurulumdan sonra yeni bir terminal aç. Ekran kartı şart değil ama render'ı çok hızlandırır.
+Kurulumdan sonra yeni bir terminal aç ve yeni araçları görmesi için Claude Code'u yeniden başlat. Linux'ta dağıtımının verdiği
+Node.js 22'den eski olabilir. Ekran kartı şart değil ama render'ı çok hızlandırır.
+
+Her şeyin yerinde olduğunu kontrol etmek için:
+
+```bash
+npx github:cumalibilgic/cinematic-3d-video --doctor
+```
+
+Eksik olanı ve nasıl kurulacağını yazar. git yoksa hem bu komut hem de plugin komutu hata verip durur.
 
 <details>
 <summary><b>Plugin'i güncelleme ve eski Claude Code sürümleri</b></summary>

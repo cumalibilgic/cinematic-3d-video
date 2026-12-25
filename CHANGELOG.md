@@ -4,6 +4,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## [Unreleased]
 
+### Changed
+- Both READMEs list the install commands for Linux, say that git is needed (for the plugin too), and show `--look` and `--doctor`.
+
 ## [0.15.0] - 2026-12-24
 
 A new video no longer has to start from the same scene: pick one of three ready-made looks, each with its own object, motion and
