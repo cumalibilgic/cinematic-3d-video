@@ -60,7 +60,7 @@ the top of `render.mjs`.
   scope such as `docs(contract):`. Short, imperative, in English.
 - If you change behaviour (renderer flags, output, error messages, math helpers), add or update a test in
   `scripts/selftest/` that would fail without your change. The tests are split by area (`blender`, `cli`, `frames`, `output`, `render`, `media`,
-  `qa`, `unit`, and `lib` for the modules in `scripts/lib/`, without Chrome and in under a second), share `helpers.mjs`, and `scripts/selftest.mjs` runs the files in parallel; pass
+  `qa`, `unit`, and `lib` for the modules in `scripts/lib/`, mostly without Chrome and in about ten seconds), share `helpers.mjs`, and `scripts/selftest.mjs` runs the files in parallel; pass
   `--test-name-pattern="..."` to run some of them, or `SELFTEST_CONCURRENCY=1` for one file at a time.
 - When a user-visible option changes, update `docs/guide.md`, `docs/guide.tr.md` and `references/`. Keep both READMEs short:
   they are the front page, details go in the guide.

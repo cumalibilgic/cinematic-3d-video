@@ -1,4 +1,4 @@
-// Self-test: the renderer's modules in scripts/lib, called directly (no Chrome, under a second). Run all files with: node scripts/selftest.mjs
+// Self-test: the renderer's modules in scripts/lib, called directly (mostly without Chrome, about ten seconds). Run all files with: node scripts/selftest.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -341,6 +341,21 @@ test('package.json has no dependencies, and npx finds the renderer', () => {
   assert.deepEqual(Object.keys(p).filter((k) => /dependencies/i.test(k)), []);
   assert.equal(p.private, true);
   assert.ok(fs.existsSync(new URL(`../../${p.bin['cinematic-3d-video']}`, import.meta.url)));
+});
+
+test('npx gets every file --init copies: the examples and the templates, without the README previews', () => {
+  const dir = path.join(tmp, 'npm-package');
+  for (const d of ['examples', 'templates']) fs.cpSync(path.join(root, d), path.join(dir, d), { recursive: true });
+  const p = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ ...p, version: '0.0.0' })); // npm pack wants a version, npx from GitHub does not
+  const r = spawnSync('npm pack --dry-run --json --offline', { cwd: dir, encoding: 'utf8', shell: true }); // a shell, because npm is a .cmd file on Windows
+  assert.equal(r.status, 0, r.stderr);
+  // npm 12 prints an object keyed by package name, older versions an array
+  const packed = Object.values(JSON.parse(r.stdout))[0].files.map((f) => f.path).filter((f) => /^(examples|templates)\//.test(f));
+  // npm always leaves out .DS_Store, editor swap files and *.orig
+  const files = ['examples', 'templates'].flatMap((d) => fs.readdirSync(path.join(dir, d), { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && !/^\.|\.orig$/.test(e.name)).map((e) => path.relative(dir, path.join(e.parentPath, e.name)).split(path.sep).join('/')));
+  assert.deepEqual(packed.sort(), files.filter((f) => !/\/preview\.(webp|gif)$/.test(f)).sort());
 });
 
 test('cache: round-trips entries and removes corrupt metadata and body', async () => {
