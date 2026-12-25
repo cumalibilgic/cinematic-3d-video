@@ -22,23 +22,39 @@
 
 ## Quick start
 
-**1.** Install the skill inside Claude Code (it also needs [Node.js, ffmpeg and Chrome or Edge](#install)):
+**1. Get the tools.** Skip the ones you have, then open a new terminal.
+
+| Tool | Windows | macOS ([Homebrew](https://brew.sh)) | Linux (Debian, Ubuntu) |
+|---|---|---|---|
+| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) |
+| git | `winget install Git.Git` | `brew install git` | `sudo apt update && sudo apt install git` |
+| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` |
+| Chrome or Edge | Edge is already there | `brew install --cask google-chrome` | [google.com/chrome](https://www.google.com/chrome/) |
+
+A graphics card is not required, but it makes rendering much faster.
+
+**2. See it work.** This makes a five-second video with your name in it, `hello.mp4` in the current folder. Answer `y` if npx asks:
+
+```bash
+npx --allow-git=root github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
+- PowerShell says that running scripts is disabled? Type `npx.cmd` instead of `npx`.
+- `npx` is not found, or the error names `git`? Then Node.js or git from step 1 is missing, or the terminal is still the old one.
+- For anything else, run the command with `--doctor` instead of `--hello "Ada"`: it checks ffmpeg and the browser and says how to install what is missing.
+
+**3. Install the skill.** Install [Claude Code](https://code.claude.com/docs) if you do not have it (it needs a paid Claude plan or an API account).
+Start it, or restart it if it was open, and type:
 
 ```
 /plugin install cinematic-3d-video --marketplace cumalibilgic/cinematic-3d-video
 ```
 
-**2.** Ask for a video:
+**4. Ask for a video:**
 
 > Make a 10-second cinematic 3D intro for "AURORA" with glowing rings and a slow camera orbit.
 
-**3.** Claude writes the scene, checks a few still frames, renders the video and gives you the MP4.
-
-Want to see it work first? With the tools below installed, this makes a five-second video with your name in it:
-
-```bash
-npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
-```
+Claude writes the scene, checks a few still frames, renders the video and gives you the MP4.
 
 ## Examples
 
@@ -67,16 +83,8 @@ There is also [`audio-reactive`](examples/audio-reactive), a scene that pulses w
 
 ## Install
 
-The plugin command in [Quick start](#quick-start) is the recommended way. You also need these tools on your computer:
-
-| Tool | Windows | macOS |
-|---|---|---|
-| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
-| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` |
-| Chrome or Edge | Edge is already there | `brew install --cask google-chrome` |
-| Blender 4.x or 5.x (optional, for photoreal work) | `winget install BlenderFoundation.Blender` | [blender.org](https://www.blender.org/download/) |
-
-Open a new terminal afterwards. A GPU is not required, but it makes rendering much faster.
+The plugin command in [Quick start](#quick-start) is the recommended way. For photoreal videos also install
+[Blender](https://www.blender.org/download/) 4.x or 5.x (on Windows `winget install BlenderFoundation.Blender`); everything else works without it.
 
 <details>
 <summary><b>Update the plugin, or install it on an older Claude Code</b></summary>
