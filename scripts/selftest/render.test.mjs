@@ -314,3 +314,42 @@ test('--hello makes a video with sound in the current folder, with the name in t
   const still = (name, file) => { ok(['--hello', name, '--stills', '4', '--out', path.join(dir, file), ...SIZE]); return fs.readFileSync(path.join(dir, file)); };
   assert.ok(!still('Ada', 'a.png').equals(still('Grace', 'b.png')), 'two names gave the same picture');
 });
+
+test('createStage() vignette, grain and dof: off by default, grain repeats for the same time, all skipped with --alpha', () => {
+  const d = path.join(tmp, 'film-finish');
+  fs.cpSync(path.join(root, 'templates', 'starter'), d, { recursive: true });
+  // A flat grey frame: the options come from ?film=..., so every case is the same page.
+  fs.writeFileSync(path.join(d, 'index.html'), `<!doctype html><meta charset=utf-8><style>body{margin:0}</style>
+    <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.min.js", "three/addons/": "./vendor/three/examples/jsm/" } }</script>
+    <script type="module">import { createStage, installTimeline } from './lib/stage.js';
+    const opts = JSON.parse(new URLSearchParams(location.search).get('film') || '{}');
+    const stage = createStage({ background: 0x808080, bloom: null, envIntensity: 0, ...opts });
+    console.log('PASSES', Boolean(stage.filmPass), Boolean(stage.dofPass));
+    installTimeline({ duration: 1, update() { stage.setFocus(5); }, render: stage.render });</script>`);
+  const W = 320, H = 180;
+  const shot = (name, film, times = '0', extra = []) => {
+    const out = path.join(d, name);
+    const r = ok([path.join(d, 'index.html'), '--stills', times, '--out', out, '--verbose', '--width', String(W), '--height', String(H), '--query', `film=${encodeURIComponent(JSON.stringify(film))}`, ...extra]);
+    return { out, passes: /PASSES (\w+) (\w+)/.exec(r)?.slice(1).join(' ') };
+  };
+  const frame = (out, t = '000.00') => path.join(out, `frame_${t}s.png`);
+  const spread = (at) => { const v = []; for (let x = 100; x < 220; x++) v.push(at(x, 90)[1]); return Math.max(...v) - Math.min(...v); };
+
+  const plain = shot('plain', {});
+  assert.equal(plain.passes, 'false false', 'nothing extra by default');
+  const p = firstFrameRGBA(frame(plain.out), W, H);
+  assert.ok(Math.abs(p(4, 4)[1] - p(160, 90)[1]) <= 2 && spread(p) <= 2, 'the default frame is flat');
+
+  const vig = firstFrameRGBA(frame(shot('vignette', { vignette: 0.6 }).out), W, H);
+  assert.ok(vig(160, 90)[1] - vig(4, 4)[1] > 30, `corners darker: ${vig(4, 4)} vs ${vig(160, 90)}`);
+
+  const g = shot('grain', { grain: 0.1 }, '0,0.5');
+  assert.equal(g.passes, 'true false');
+  assert.ok(spread(firstFrameRGBA(frame(g.out), W, H)) > 8, 'grain is visible');
+  const again = shot('grain-again', { grain: 0.1 });
+  assert.ok(fs.readFileSync(frame(g.out)).equals(fs.readFileSync(frame(again.out))), 'the same time gives the same grain');
+  assert.ok(!fs.readFileSync(frame(g.out)).equals(fs.readFileSync(frame(g.out, '000.50'))), 'another time gives other grain');
+
+  assert.equal(shot('dof', { dof: { focus: 5 } }).passes, 'false true');
+  assert.equal(shot('alpha', { alpha: true, vignette: 0.5, grain: 0.1, dof: { focus: 5 } }, '0', ['--alpha']).passes, 'false false', 'skipped for transparent video');
+});

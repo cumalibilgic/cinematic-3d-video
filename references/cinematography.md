@@ -118,9 +118,14 @@ two sides must look clearly different.
 
 - **Particles / dust:** 500-2000 `Points`, additive blending, size 0.02-0.05, seeded with `rng()`, rotating very slowly.
 - **Light sweep:** animate a light or an emissive stripe across the hero once, around the title reveal.
-- **Depth of field:** `BokehPass` from `three/addons/postprocessing/BokehPass.js` between RenderPass and bloom; animate `focus`
-  toward the hero distance. Subtle (aperture ~0.0002) beats strong.
-- **Film touches:** a small vignette and very light grain (`FilmPass`/custom shader, intensity <0.2) unify the image; skip them if the user wants a clean/corporate look.
+- **Depth of field:** `createStage({ dof: { focus } })`; in `update(t)` call
+  `stage.setFocus(camera.position.distanceTo(hero.position))` (a no-op when there is no depth of field). Subtle beats
+  strong: the defaults (`aperture` 0.001, `maxblur` 0.006) are a good start; more blur bleeds around sharp edges. Slower:
+  the scene is drawn twice. Glow planes, glass and particles count as solid in the depth; perspective cameras only.
+- **Film touches:** `createStage({ vignette: 0.35, grain: 0.05 })` unifies the image (grain is the same for the same `t`,
+  so renders repeat, but it makes the file several times bigger; `--qa` then cannot spot a still shot, and `--blur`
+  weakens it). Skip them for a clean or corporate look. None of the
+  three apply to transparent video.
 - **Reveal effects:** scale from 0 with `outBack`; or animate `material.clippingPlanes` for a wipe; or scatter instances and
   lerp them to their targets with `seg()`.
 

@@ -209,6 +209,27 @@ Any web page can be rendered if it defines `window.seek(t)` (draw the frame for 
 `window.__duration`, and sets `window.__ready = true`. It can use Three.js, plain WebGL, Canvas, SVG or a GSAP timeline.
 Everything that moves must depend only on `t`. See [`references/contract.md`](../references/contract.md).
 
+### Film finish
+
+Scenes made from the starter can add a film look in their `createStage({...})` call. All three are off by default and
+are left out of transparent video:
+
+```js
+const stage = createStage({ /* ... */ vignette: 0.4, grain: 0.05, dof: { focus: 8 } });
+// in update(t), to keep the hero sharp while the camera moves:
+stage.setFocus(camera.position.distanceTo(hero.position));
+```
+
+| Option | What it does |
+|---|---|
+| `vignette: 0.4` | Darkens the corners (0..1; 0.3-0.5 is subtle). Shows most on light backgrounds |
+| `grain: 0.05` | Film grain (0..1; 0.04-0.08 is subtle). The same frame always gets the same grain. It makes the file much bigger: a 3-second 1080p clip went from 0.5 to 2.4 MB at 0.07 |
+| `dof: { focus: 8 }` | Depth of field: what is `focus` units from the camera stays sharp, the rest blurs. `aperture` (default 0.001) sets how fast, `maxblur` (default 0.006) how much. Rendering is slower, because the scene is drawn twice |
+
+With grain, `--qa` cannot tell a still shot from a moving one, and `--blur` averages the grain, so it looks weaker. Depth
+of field treats every object as solid: a glow or glass in front of the hero, and particles, are blurred by their own depth
+or by what is behind them. It needs a perspective camera.
+
 ## Offline use and fonts
 
 Three.js r170 and two fonts, Inter and JetBrains Mono, come with the starter, so it renders without internet and its text
