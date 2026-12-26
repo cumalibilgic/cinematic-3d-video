@@ -65,7 +65,7 @@ Add these to `node scripts/render.mjs my-video/index.html`. `--help` lists all o
 
 | Option | What it does |
 |---|---|
-| `--serve` | Opens a preview address for your browser: play, pause, go through the frames, show the safe area. It reloads when you save the scene. It has no sound. Give it the `--size` and `--fps` of the video. `--port 8080` picks the port, `--port 0` a free one |
+| `--serve` | Opens a preview address for your browser: play, pause, go through the frames, show the safe area. It reloads when you save the scene. It has no sound, and a scene that moves with the music does not react there ([see below](#check-a-music-scene)). Give it the `--size` and `--fps` of the video. `--port 8080` picks the port, `--port 0` a free one |
 | `--check` | Checks the scene (WebGL, page errors, failed loads, missing fonts) without rendering |
 | `--stills 0,2,4,6 --out stills` | Renders only these seconds, as PNG |
 | `--sheet` | With `--stills`: also puts them in one image |
@@ -87,6 +87,22 @@ Add these to `node scripts/render.mjs my-video/index.html`. `--help` lists all o
 | `--audio-fade 1.5` | Fades the music out over the last 1.5 s instead of cutting it off (`--sfx` sounds keep their level; without music they fade) |
 | `--sfx cues.json` | Adds sound effects at scene times: `[{ "file": "hit.wav", "at": 2.5 }]`. Without files, use the built-in sounds: `{ "sound": "whoosh", "at": 1 }`, also `riser`, `hit`, `click`, `pop`, `ping`, `boom`, `glitch`, `chime` and `drone` (`--list-sounds` prints them) |
 | `--loudnorm` | Sets the loudness to -14 LUFS, the level of most video platforms |
+
+#### Check a music scene
+
+The `--serve` preview does not read the music, so `audio(t)` gives zeros there and the scene moves as if it were silent. To see
+it react, add `--audio` to stills or to a short piece of the video:
+
+```bash
+# two frames: pick a time on a beat of your track and one between beats
+node scripts/render.mjs scene.html --audio track.mp3 --stills 1,1.25 --sheet --out stills
+# seconds 8 to 12 with sound, small and quick (360x640 for a vertical video)
+node scripts/render.mjs scene.html --audio track.mp3 --start 8 --end 12 --width 640 --height 360 --out check.mp4
+```
+
+Give both the same `--audio-start` as the final video, so the frames follow the same part of the track. The strength of the
+pulse is scaled to the loudest moment up to the last still or the end of the clip, so judge the timing here; to see the
+strength as in the final video, add a still near the end of the video.
 
 ### Output
 
