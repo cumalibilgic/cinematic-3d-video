@@ -19,13 +19,26 @@ Tek komut, skill'i kurmadan, içinde adın geçen beş saniyelik bir video yapar
 Video, bulunduğun klasöre `hello.mp4` adıyla yazılır:
 
 ```powershell
-npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+npx --allow-git=root github:cumalibilgic/cinematic-3d-video --hello "Ada"
 ```
+
+npm 12, GitHub'dan yalnızca `--allow-git=root` ile indirir (yoksa `EALLOWGIT` hatası verir). Bu seçenek yalnızca o komut için
+geçerlidir; eski sürümler onu yok sayar. PowerShell betik çalıştırmanın kapalı olduğunu söylerse `npx` yerine `npx.cmd` yaz.
 
 Reponun bir kopyasında aynısı `node scripts\render.mjs --hello "Ada"` komutudur. Telefon için `--size vertical`, başka bir dosya adı
 için `--out ada.mp4` ekle. Eksik bir araç varsa `--doctor` onu kuran komutu yazar.
 
-Sonrası için bunları repo klasöründe çalıştır:
+Kendi sahneni de aynı yolla, [hazır bir görünümden](#örnekleri-render-etme) oluşturabilirsin. Komut, sahneyi önizleyen ve render eden
+komutları yazar:
+
+```powershell
+npx --allow-git=root github:cumalibilgic/cinematic-3d-video --init my-video --look dark-studio
+```
+
+Yazılan komutlar npx'in indirme önbelleğini gösterir ve npm bu önbelleği silebilir. Sonradan çalıştırmak için sahnenin önüne npx
+kısmını koy, örneğin `npx --allow-git=root github:cumalibilgic/cinematic-3d-video my-video\index.html --serve`.
+
+Reponun bir kopyasıyla çalışmak istersen bunları onun klasöründe çalıştır:
 
 ```powershell
 # 1. Node, ffmpeg ve Chrome yerinde mi?

@@ -19,13 +19,26 @@ One command makes a five-second video with your name in it, without installing t
 and git, and writes `hello.mp4` to the current folder:
 
 ```bash
-npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
+npx --allow-git=root github:cumalibilgic/cinematic-3d-video --hello "Ada"
 ```
+
+npm 12 downloads from GitHub only with `--allow-git=root` (without it: `EALLOWGIT`). The option counts for this one command, and older
+versions ignore it. If PowerShell says that running scripts is disabled, type `npx.cmd` instead of `npx`.
 
 In a copy of the repository the same is `node scripts/render.mjs --hello "Ada"`. Add `--size vertical` for a phone, or `--out ada.mp4`
 for another name. If a tool is missing, `--doctor` prints the command that installs it.
 
-To go on from there, run these in the repository folder:
+You can also start a scene of your own this way, from a [ready-made look](#render-the-examples). It prints the commands that preview
+and render the scene:
+
+```bash
+npx --allow-git=root github:cumalibilgic/cinematic-3d-video --init my-video --look dark-studio
+```
+
+The printed commands point into npx's download cache, which npm may clear. To run them later, put the npx part in front of the
+scene instead, for example `npx --allow-git=root github:cumalibilgic/cinematic-3d-video my-video/index.html --serve`.
+
+To work with a copy of the repository instead, run these in its folder:
 
 ```bash
 # 1. check that Node, ffmpeg and Chrome are there

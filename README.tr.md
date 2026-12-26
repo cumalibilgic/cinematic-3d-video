@@ -22,23 +22,41 @@
 
 ## Hızlı başlangıç
 
-**1.** Skill'i Claude Code'un içinde kur ([Node.js, ffmpeg ve Chrome ya da Edge](#kurulum) de gerekir):
+**1. Araçları kur.** Sende olanları atla, sonra yeni bir terminal aç.
+
+| Araç | Windows | macOS ([Homebrew](https://brew.sh)) | Linux (Debian, Ubuntu) |
+|---|---|---|---|
+| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) (apt'deki `nodejs` çok eski) |
+| git | `winget install Git.Git` | `brew install git` | `sudo apt update && sudo apt install git` |
+| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` |
+| Chrome ya da Edge | Edge zaten kurulu | `brew install --cask google-chrome` | [google.com/chrome](https://www.google.com/chrome/) |
+
+Ekran kartı şart değil ama render'ı çok hızlandırır.
+
+**2. Çalıştığını gör.** Bu komut, içinde adın geçen beş saniyelik bir video yapar ve bulunduğun klasöre `hello.mp4` adıyla yazar.
+npx onay isterse `y` yaz:
+
+```bash
+npx --allow-git=root github:cumalibilgic/cinematic-3d-video --hello "Ada"
+```
+
+- `EALLOWGIT` hatası mı? Komuttaki `--allow-git=root` eksik: npm 12 GitHub'dan yalnızca onunla indirir.
+- PowerShell betik çalıştırmanın kapalı olduğunu mu söylüyor? `npx` yerine `npx.cmd` yaz.
+- `npx` bulunamıyor ya da hatada `git` mi geçiyor? 1. adımdaki Node.js veya git eksiktir ya da terminal hâlâ eskisidir.
+- Başka bir sorunda komutu `--hello "Ada"` yerine `--doctor` ile çalıştır: ffmpeg'i ve tarayıcıyı kontrol eder, eksik olanın nasıl kurulacağını yazar.
+
+**3. Skill'i kur.** Sende yoksa [Claude Code](https://code.claude.com/docs)'u kur (ücretli bir Claude planı ya da API hesabı ister).
+Başlat, açıksa yeniden başlat ve şunu yaz:
 
 ```
 /plugin install cinematic-3d-video --marketplace cumalibilgic/cinematic-3d-video
 ```
 
-**2.** Bir video iste:
+**4. Bir video iste:**
 
 > "AURORA" için 10 saniyelik, parlayan halkalı, yavaş kamera dönüşlü sinematik bir 3D intro yap.
 
-**3.** Claude sahneyi yazar, birkaç kareye bakıp kontrol eder, videoyu render eder ve sana MP4'ü verir.
-
-Önce çalıştığını görmek ister misin? Aşağıdaki araçlar kuruluysa bu komut, içinde adın geçen beş saniyelik bir video yapar:
-
-```bash
-npx github:cumalibilgic/cinematic-3d-video --hello "Ada"
-```
+Claude sahneyi yazar, birkaç kareye bakıp kontrol eder, videoyu render eder ve sana MP4'ü verir.
 
 ## Örnekler
 
@@ -67,16 +85,8 @@ bir lansman filmi olan [`pulse`](examples/pulse) var.
 
 ## Kurulum
 
-Önerilen yol, [Hızlı başlangıç](#hızlı-başlangıç) bölümündeki plugin komutu. Bilgisayarında şu araçlar da olmalı:
-
-| Araç | Windows | macOS |
-|---|---|---|
-| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` |
-| ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` |
-| Chrome ya da Edge | Edge zaten kurulu | `brew install --cask google-chrome` |
-| Blender 4.x ya da 5.x (isteğe bağlı, fotogerçekçi işler için) | `winget install BlenderFoundation.Blender` | [blender.org](https://www.blender.org/download/) |
-
-Kurulumdan sonra yeni bir terminal aç. Ekran kartı şart değil ama render'ı çok hızlandırır.
+Araçlar ve plugin komutu [Hızlı başlangıç](#hızlı-başlangıç) bölümünde; önerilen yol plugin. Fotogerçekçi videolar için
+[Blender](https://www.blender.org/download/) 4.x ya da 5.x'i de kur (Windows'ta `winget install BlenderFoundation.Blender`); geri kalan her şey onsuz çalışır.
 
 <details>
 <summary><b>Plugin'i güncelleme ve eski Claude Code sürümleri</b></summary>

@@ -2,7 +2,7 @@
 
 ## Setup
 
-You need Node.js 22+, ffmpeg and Chrome or Edge (see Requirements in [README.md](README.md)). There are no npm
+You need Node.js 22+, git, ffmpeg and Chrome or Edge (see Quick start in [README.md](README.md)). There are no npm
 dependencies to install.
 
 ```bash

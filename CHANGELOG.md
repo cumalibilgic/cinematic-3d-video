@@ -5,8 +5,15 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 ## [Unreleased]
 
 ### Fixed
-- `npx github:cumalibilgic/cinematic-3d-video --init my-video --example app-promo` (or `podcast-clip`) brings the example's pictures
-  and captions. They were missing from what npx downloads, so the new scene stopped with an error.
+- `npx ... --init my-video --example app-promo` (or `podcast-clip`) brings the example's pictures and captions. They were missing from
+  what npx downloads, so the new scene stopped with an error.
+- The `npx` commands in the READMEs and guides work with npm 12, which refuses packages from GitHub unless `--allow-git=root` is given.
+
+### Changed
+- The READMEs start with the tools, now also for Linux and with git, which both `npx` and the plugin need; the Install section
+  points there. CONTRIBUTING lists git too.
+- The guides show how to start a scene from a ready-made look with `npx ... --init my-video --look dark-studio`, and how to
+  run the printed commands later.
 
 ## [0.15.0] - 2026-12-24
 
