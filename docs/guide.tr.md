@@ -210,6 +210,27 @@ Bir web sayfası `window.seek(t)` (`t` saniyesindeki kareyi senkron olarak çize
 Hareket eden her şey yalnızca `t`'ye bağlı olmalı. Ayrıntılar: [`references/contract.md`](../references/contract.md)
 (İngilizce).
 
+### Film görünümü
+
+Başlangıç sahnesinden yapılan sahneler, `createStage({...})` çağrısına film görünümü ekleyebilir. Üçü de varsayılan
+olarak kapalıdır ve saydam videoda uygulanmaz:
+
+```js
+const stage = createStage({ /* ... */ vignette: 0.4, grain: 0.05, dof: { focus: 8 } });
+// update(t) içinde, kamera hareket ederken ana nesneyi net tutmak için:
+stage.setFocus(camera.position.distanceTo(hero.position));
+```
+
+| Seçenek | Ne yapar |
+|---|---|
+| `vignette: 0.4` | Köşeleri karartır (0..1; 0.3-0.5 hafif durur). En çok açık renkli arka planda belli olur |
+| `grain: 0.05` | Film greni (0..1; 0.04-0.08 hafif durur). Aynı kare her seferinde aynı greni alır. Dosyayı çok büyütür: 3 saniyelik 1080p bir klip 0.07'de 0,5 MB'tan 2,4 MB'a çıktı |
+| `dof: { focus: 8 }` | Alan derinliği: kameradan `focus` birim uzaktaki şeyler net kalır, gerisi bulanıklaşır. `aperture` (varsayılan 0.001) bulanıklığın ne kadar çabuk arttığını, `maxblur` (varsayılan 0.006) ne kadar olacağını belirler. Sahne iki kez çizildiği için render yavaşlar |
+
+Gren açıkken `--qa` duran bir çekimi hareket edenden ayıramaz; `--blur` greni ortalar, bu yüzden gren daha zayıf görünür.
+Alan derinliği her nesneyi dolu sayar: ana nesnenin önündeki bir parıltı ya da cam ve parçacıklar, kendi derinliklerine ya
+da arkalarındakine göre bulanıklaşır. Perspektif kamera gerekir.
+
 ## İnternetsiz kullanım ve yazı tipleri
 
 Three.js r170 ile Inter ve JetBrains Mono yazı tipleri başlangıç sahnesiyle birlikte gelir. Bu yüzden sahne internetsiz
