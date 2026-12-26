@@ -35,6 +35,9 @@ komutları yazar:
 npx --allow-git=root github:cumalibilgic/cinematic-3d-video --init my-video --look dark-studio
 ```
 
+Yazılan komutlar npx'in indirme önbelleğini gösterir ve npm bu önbelleği silebilir. Sonradan çalıştırmak için sahnenin önüne npx
+kısmını koy, örneğin `npx --allow-git=root github:cumalibilgic/cinematic-3d-video my-video\index.html --serve`.
+
 Reponun bir kopyasıyla çalışmak istersen bunları onun klasöründe çalıştır:
 
 ```powershell

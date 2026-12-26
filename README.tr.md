@@ -26,7 +26,7 @@
 
 | Araç | Windows | macOS ([Homebrew](https://brew.sh)) | Linux (Debian, Ubuntu) |
 |---|---|---|---|
-| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) |
+| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) (apt'deki `nodejs` çok eski) |
 | git | `winget install Git.Git` | `brew install git` | `sudo apt update && sudo apt install git` |
 | ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` |
 | Chrome ya da Edge | Edge zaten kurulu | `brew install --cask google-chrome` | [google.com/chrome](https://www.google.com/chrome/) |
@@ -40,6 +40,7 @@ npx onay isterse `y` yaz:
 npx --allow-git=root github:cumalibilgic/cinematic-3d-video --hello "Ada"
 ```
 
+- `EALLOWGIT` hatası mı? Komuttaki `--allow-git=root` eksik: npm 12 GitHub'dan yalnızca onunla indirir.
 - PowerShell betik çalıştırmanın kapalı olduğunu mu söylüyor? `npx` yerine `npx.cmd` yaz.
 - `npx` bulunamıyor ya da hatada `git` mi geçiyor? 1. adımdaki Node.js veya git eksiktir ya da terminal hâlâ eskisidir.
 - Başka bir sorunda komutu `--hello "Ada"` yerine `--doctor` ile çalıştır: ffmpeg'i ve tarayıcıyı kontrol eder, eksik olanın nasıl kurulacağını yazar.
@@ -84,7 +85,7 @@ bir lansman filmi olan [`pulse`](examples/pulse) var.
 
 ## Kurulum
 
-Önerilen yol, [Hızlı başlangıç](#hızlı-başlangıç) bölümündeki plugin komutu. Fotogerçekçi videolar için
+Araçlar ve plugin komutu [Hızlı başlangıç](#hızlı-başlangıç) bölümünde; önerilen yol plugin. Fotogerçekçi videolar için
 [Blender](https://www.blender.org/download/) 4.x ya da 5.x'i de kur (Windows'ta `winget install BlenderFoundation.Blender`); geri kalan her şey onsuz çalışır.
 
 <details>

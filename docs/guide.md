@@ -35,6 +35,9 @@ and render the scene:
 npx --allow-git=root github:cumalibilgic/cinematic-3d-video --init my-video --look dark-studio
 ```
 
+The printed commands point into npx's download cache, which npm may clear. To run them later, put the npx part in front of the
+scene instead, for example `npx --allow-git=root github:cumalibilgic/cinematic-3d-video my-video/index.html --serve`.
+
 To work with a copy of the repository instead, run these in its folder:
 
 ```bash

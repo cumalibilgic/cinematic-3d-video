@@ -26,7 +26,7 @@
 
 | Tool | Windows | macOS ([Homebrew](https://brew.sh)) | Linux (Debian, Ubuntu) |
 |---|---|---|---|
-| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) |
+| Node.js 22+ | `winget install OpenJS.NodeJS.LTS` | `brew install node` | [nodejs.org](https://nodejs.org/en/download) (the `nodejs` from apt is too old) |
 | git | `winget install Git.Git` | `brew install git` | `sudo apt update && sudo apt install git` |
 | ffmpeg | `winget install Gyan.FFmpeg` | `brew install ffmpeg` | `sudo apt install ffmpeg` |
 | Chrome or Edge | Edge is already there | `brew install --cask google-chrome` | [google.com/chrome](https://www.google.com/chrome/) |
@@ -39,6 +39,7 @@ A graphics card is not required, but it makes rendering much faster.
 npx --allow-git=root github:cumalibilgic/cinematic-3d-video --hello "Ada"
 ```
 
+- `EALLOWGIT`? The `--allow-git=root` part is missing: npm 12 downloads from GitHub only with it.
 - PowerShell says that running scripts is disabled? Type `npx.cmd` instead of `npx`.
 - `npx` is not found, or the error names `git`? Then Node.js or git from step 1 is missing, or the terminal is still the old one.
 - For anything else, run the command with `--doctor` instead of `--hello "Ada"`: it checks ffmpeg and the browser and says how to install what is missing.
@@ -83,7 +84,7 @@ There is also [`audio-reactive`](examples/audio-reactive), a scene that pulses w
 
 ## Install
 
-The plugin command in [Quick start](#quick-start) is the recommended way. For photoreal videos also install
+The tools and the plugin command are in [Quick start](#quick-start); the plugin is the recommended way. For photoreal videos also install
 [Blender](https://www.blender.org/download/) 4.x or 5.x (on Windows `winget install BlenderFoundation.Blender`); everything else works without it.
 
 <details>
