@@ -65,7 +65,7 @@ Bunları `node scripts\render.mjs my-video\index.html` komutunun sonuna ekle. Ta
 
 | Seçenek | Ne yapar |
 |---|---|
-| `--serve` | Tarayıcı için bir önizleme adresi verir: oynat, durdur, kare kare ilerle, güvenli alanı göster. Sahneyi kaydedince kendiliğinden yenilenir. Ses yoktur. Videonun `--size` ve `--fps` değerlerini buna da yaz. `--port 8080` portu seçer, `--port 0` boş bir port bulur |
+| `--serve` | Tarayıcı için bir önizleme adresi verir: oynat, durdur, kare kare ilerle, güvenli alanı göster. Sahneyi kaydedince kendiliğinden yenilenir. Ses yoktur; müziğe göre hareket eden bir sahne orada durgun görünür ([aşağıya bak](#müzikli-sahneyi-kontrol-etmek)). Videonun `--size` ve `--fps` değerlerini buna da yaz. `--port 8080` portu seçer, `--port 0` boş bir port bulur |
 | `--check` | Render etmeden sahneyi denetler: WebGL, sayfa hataları, yüklenemeyen dosyalar, eksik yazı tipleri |
 | `--stills 0,2,4,6 --out stills` | Yalnızca bu saniyeleri PNG olarak verir |
 | `--sheet` | `--stills` ile: kareleri tek resimde de toplar |
@@ -87,6 +87,22 @@ Bunları `node scripts\render.mjs my-video\index.html` komutunun sonuna ekle. Ta
 | `--audio-fade 1.5` | Müziği aniden kesmez, son 1,5 saniyede kısarak bitirir (`--sfx` sesleri kısılmaz; müzik yoksa onlar kısılır) |
 | `--sfx efektler.json` | Sahnenin belirli anlarına ses efekti koyar: `[{ "file": "vurus.wav", "at": 2.5 }]`. Dosyan yoksa hazır sesleri kullan: `{ "sound": "whoosh", "at": 1 }`; diğerleri `riser`, `hit`, `click`, `pop`, `ping`, `boom`, `glitch`, `chime` ve `drone` (`--list-sounds` listeler) |
 | `--loudnorm` | Sesi çoğu video platformunun seviyesi olan -14 LUFS'e getirir |
+
+#### Müzikli sahneyi kontrol etmek
+
+`--serve` önizlemesi müziği okumaz; orada `audio(t)` sıfır verir ve sahne müzik yokmuş gibi hareket eder. Müziğe nasıl tepki
+verdiğini görmek için `--audio`'yu birkaç kareye ya da videonun kısa bir parçasına ekle:
+
+```powershell
+# iki kare: müziğinde bir vuruşun üstüne ve iki vuruşun arasına denk gelen anları seç
+node scripts\render.mjs sahne.html --audio muzik.mp3 --stills 1,1.25 --sheet --out kareler
+# 8. ile 12. saniye arası, sesli, küçük ve hızlı (dikey video için 360x640)
+node scripts\render.mjs sahne.html --audio muzik.mp3 --start 8 --end 12 --width 640 --height 360 --out deneme.mp4
+```
+
+İkisine de son videodaki `--audio-start` değerini ver, böylece kareler müziğin aynı yerini izler. Atışın gücü, son kareye
+ya da klibin sonuna kadarki en yüksek ana göre ölçeklenir; burada zamanlamaya bak. Gücü son videodaki gibi görmek için
+videonun sonuna yakın bir kare de ekle.
 
 ### Çıktı
 

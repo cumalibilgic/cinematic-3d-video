@@ -14,6 +14,8 @@ All notable changes to this project are listed here. Versions follow [Semantic V
   points there. CONTRIBUTING lists git too.
 - The guides show how to start a scene from a ready-made look with `npx ... --init my-video --look dark-studio`, and how to
   run the printed commands later.
+- The guides and `references/formats.md` and `contract.md` say that the `--serve` preview ignores the music, so `audio(t)` gives zeros there,
+  and how to check a music scene with `--audio` on stills or a short clip.
 
 ## [0.15.0] - 2026-12-24
 

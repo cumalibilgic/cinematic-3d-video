@@ -58,7 +58,10 @@
   size (no value: the middle of the video). Use it as the thumbnail for YouTube, Reels or a web `<video poster>`.
 - **Music-reactive scenes:** with `--audio`, the loudness is analysed up front and exposed to the page, so a scene can
   stay a pure function of `t`: `import { audio } from './lib/stage.js'; const { low, mid, high, rms } = audio(t);`
-  (each 0..1; `low` is the bass). Use it for scale pulses, light intensity, bloom strength. Without `--audio` it returns zeros.
+  (each 0..1; `low` is the bass). Use it for scale pulses, light intensity, bloom strength. Without `--audio` it returns zeros,
+  and so does the `--serve` preview, which never reads the track. Check the reaction with `--audio` on `--stills` (one
+  time on a beat, one between beats, `--sheet`) or on a short `--start`/`--end` clip at a small size of the same shape, with the same `--audio-start`. Levels are scaled
+  to the loudest moment up to the last still or the clip end, so judge timing there, or add a still near the video end.
 - **Transparent video:** `--alpha --out clip.webm` (or `.mov`, ProRes 4444). The scene must have a transparent background
   (no `scene.background`, a transparent clear colour, `body { background: transparent }`); check one still first.
   The page can read `--query alpha` from `location.search` to switch its background off.
